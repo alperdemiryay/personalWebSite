@@ -1,101 +1,290 @@
 <!doctype html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Alper Demiryay — Lead Network Engineer | Broadband, Automation & Data</title>
-  <meta name="description" content="Lead Network Engineer specializing in carrier-grade broadband platforms (DPI, BNG, CGNAT). Blending network architecture with Python, SQL, and data pipelines to enhance performance and reliability." />
+  <meta name="description"
+    content="Lead Network Engineer specializing in carrier-grade broadband platforms (DPI, BNG, CGNAT). Blending network architecture with Python, SQL, and data pipelines to enhance performance and reliability." />
   <link rel="canonical" href="https://www.alperdemiryay.com/" />
   <link rel="alternate" type="application/rss+xml" title="RSS Feed for alperdemiryay.com" href="rss.xml" />
   <meta name="theme-color" content="#0f172a" />
   <meta property="og:title" content="Alper Demiryay — Lead Network Engineer | Broadband, Automation & Data" />
-  <meta property="og:description" content="Lead Network Engineer specializing in carrier-grade broadband platforms (DPI, BNG, CGNAT). Blending network architecture with Python, SQL, and data pipelines to enhance performance and reliability." />
+  <meta property="og:description"
+    content="Lead Network Engineer specializing in carrier-grade broadband platforms (DPI, BNG, CGNAT). Blending network architecture with Python, SQL, and data pipelines to enhance performance and reliability." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://www.alperdemiryay.com/" />
   <meta property="og:image" content="/og-image.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Alper Demiryay — Lead Network Engineer | Broadband, Automation & Data" />
-  <meta name="twitter:description" content="Lead Network Engineer specializing in carrier-grade broadband platforms (DPI, BNG, CGNAT). Blending network architecture with Python, SQL, and data pipelines to enhance performance and reliability." />
+  <meta name="twitter:description"
+    content="Lead Network Engineer specializing in carrier-grade broadband platforms (DPI, BNG, CGNAT). Blending network architecture with Python, SQL, and data pipelines to enhance performance and reliability." />
   <meta name="twitter:image" content="/og-image.jpg" />
   <link rel="icon" href="/favicon.ico" />
   <style>
     /* Design system */
     :root {
-      --bg: #0b1220;          /* slate-950 */
-      --surface: #0f172a;     /* slate-900 */
-      --card: #111827;        /* gray-900 */
-      --muted: #94a3b8;       /* slate-400 */
-      --text: #e5e7eb;        /* gray-200 */
-      --primary: #38bdf8;     /* sky-400 */
-      --accent: #22d3ee;      /* cyan-400 */
-      --ring: rgba(56,189,248,.35);
+      --bg: #0b1220;
+      /* slate-950 */
+      --surface: #0f172a;
+      /* slate-900 */
+      --card: #111827;
+      /* gray-900 */
+      --muted: #94a3b8;
+      /* slate-400 */
+      --text: #e5e7eb;
+      /* gray-200 */
+      --primary: #38bdf8;
+      /* sky-400 */
+      --accent: #22d3ee;
+      /* cyan-400 */
+      --ring: rgba(56, 189, 248, .35);
       --radius: 16px;
-      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --shadow: 0 10px 30px rgba(0, 0, 0, .35);
       --maxw: 1080px;
     }
+
     @media (prefers-color-scheme: light) {
       :root:not([data-theme]) {
-        --bg: #f8fafc;        /* slate-50 */
-        --surface: #ffffff;   /* white */
-        --card: #f1f5f9;      /* slate-100 */
-        --muted: #475569;     /* slate-600 */
-        --text: #0f172a;      /* slate-900 */
-        --primary: #0369a1;   /* sky-800 */
-        --accent: #0891b2;    /* cyan-700 */
-        --ring: rgba(3,105,161,.25);
+        --bg: #f8fafc;
+        /* slate-50 */
+        --surface: #ffffff;
+        /* white */
+        --card: #f1f5f9;
+        /* slate-100 */
+        --muted: #475569;
+        /* slate-600 */
+        --text: #0f172a;
+        /* slate-900 */
+        --primary: #0369a1;
+        /* sky-800 */
+        --accent: #0891b2;
+        /* cyan-700 */
+        --ring: rgba(3, 105, 161, .25);
       }
     }
-    * { box-sizing: border-box; }
-    html, body { height: 100%; scroll-behavior: smooth; }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
     body {
-      margin: 0; background: radial-gradient(1200px 600px at 80% -10%, rgba(56,189,248,.08), transparent), var(--bg);
-      color: var(--text); font: 16px/1.6 system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+      height: 100%;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: radial-gradient(1200px 600px at 80% -10%, rgba(56, 189, 248, .08), transparent), var(--bg);
+      color: var(--text);
+      font: 16px/1.6 system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
       letter-spacing: .2px;
     }
-    a { color: var(--primary); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    .container { width: 100%; max-width: var(--maxw); margin: 0 auto; padding: 0 20px; }
+
+    a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--maxw);
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
     header {
-      position: sticky; top: 0; z-index: 40;
+      position: sticky;
+      top: 0;
+      z-index: 40;
       background: color-mix(in oklab, var(--surface) 88%, transparent);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid color-mix(in oklab, var(--muted) 22%, transparent);
     }
-    .nav { display: flex; align-items: center; justify-content: space-between; height: 64px; }
-    .brand { font-weight: 700; letter-spacing: .3px; }
-    .brand strong { color: var(--primary); }
-    .nav-links { display: flex; gap: 18px; list-style: none; margin: 0; padding: 0; }
-    .nav-links a { color: var(--text); opacity: .9; font-weight: 600; }
-    .nav-links a:hover { opacity: 1; }
-    .nav-toggle, .hamburger-menu { display: none; }
-    .cta { display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 999px; background: linear-gradient(135deg, var(--primary), var(--accent)); color: white; border: none; box-shadow: var(--shadow); cursor: pointer; }
 
-    .hero { display: grid; grid-template-columns: 1.2fr .8fr; gap: 32px; align-items: center; padding: 56px 0; }
-    .hero .card { background: color-mix(in oklab, var(--card) 88%, transparent); border: 1px solid color-mix(in oklab, var(--muted) 15%, transparent); padding: 28px; border-radius: var(--radius); box-shadow: var(--shadow); }
-    h1 { font-size: clamp(32px, 6vw, 56px); line-height: 1.1; margin: 0 0 8px; }
-    .subtitle { font-size: clamp(16px, 2.2vw, 20px); color: var(--muted); margin-bottom: 18px; }
-    .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
-    .pill { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 999px; background: color-mix(in oklab, var(--surface) 92%, transparent); border: 1px solid color-mix(in oklab, var(--muted) 20%, transparent); }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
 
-    .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 18px; }
-    .span-4 { grid-column: span 4; }
-    .span-6 { grid-column: span 6; }
-    .span-8 { grid-column: span 8; }
+    .brand {
+      font-weight: 700;
+      letter-spacing: .3px;
+    }
 
-    section { padding: 36px 0 18px; }
-    section h2 { font-size: 28px; margin: 0 0 16px; }
-    .card { background: color-mix(in oklab, var(--card) 88%, transparent); border: 1px solid color-mix(in oklab, var(--muted) 15%, transparent); padding: 18px; border-radius: var(--radius); box-shadow: var(--shadow); }
-    .muted { color: var(--muted); }
-    .kicker { text-transform: uppercase; letter-spacing: .22em; font-weight: 800; font-size: 12px; color: var(--muted); }
+    .brand strong {
+      color: var(--primary);
+    }
 
-    .project { display: flex; flex-direction: column; height: 100%; }
-    .project h3 { margin: 0; font-size: 18px; }
-    .project p { margin: 6px 0 0; }
-    .project > div { flex-grow: 1; }
+    .nav-links {
+      display: flex;
+      gap: 18px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
 
-    .footer { padding: 36px 0 56px; color: var(--muted); font-size: 14px; }
+    .nav-links a {
+      color: var(--text);
+      opacity: .9;
+      font-weight: 600;
+    }
 
-    .theme-toggle { background: none; border: 1px solid color-mix(in oklab, var(--muted) 25%, transparent); color: var(--text); padding: 8px 12px; border-radius: 999px; cursor: pointer; }
+    .nav-links a:hover {
+      opacity: 1;
+    }
+
+    .nav-toggle,
+    .hamburger-menu {
+      display: none;
+    }
+
+    .cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: white;
+      border: none;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 32px;
+      align-items: center;
+      padding: 56px 0;
+    }
+
+    .hero .card {
+      background: color-mix(in oklab, var(--card) 88%, transparent);
+      border: 1px solid color-mix(in oklab, var(--muted) 15%, transparent);
+      padding: 28px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    h1 {
+      font-size: clamp(32px, 6vw, 56px);
+      line-height: 1.1;
+      margin: 0 0 8px;
+    }
+
+    .subtitle {
+      font-size: clamp(16px, 2.2vw, 20px);
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: color-mix(in oklab, var(--surface) 92%, transparent);
+      border: 1px solid color-mix(in oklab, var(--muted) 20%, transparent);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 18px;
+    }
+
+    .span-4 {
+      grid-column: span 4;
+    }
+
+    .span-6 {
+      grid-column: span 6;
+    }
+
+    .span-8 {
+      grid-column: span 8;
+    }
+
+    section {
+      padding: 36px 0 18px;
+    }
+
+    section h2 {
+      font-size: 28px;
+      margin: 0 0 16px;
+    }
+
+    .card {
+      background: color-mix(in oklab, var(--card) 88%, transparent);
+      border: 1px solid color-mix(in oklab, var(--muted) 15%, transparent);
+      padding: 18px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .kicker {
+      text-transform: uppercase;
+      letter-spacing: .22em;
+      font-weight: 800;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .project {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .project h3 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .project p {
+      margin: 6px 0 0;
+    }
+
+    .project>div {
+      flex-grow: 1;
+    }
+
+    .footer {
+      padding: 36px 0 56px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .theme-toggle {
+      background: none;
+      border: 1px solid color-mix(in oklab, var(--muted) 25%, transparent);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
 
     /* Animation Styles */
     .fade-in-section {
@@ -103,35 +292,104 @@
       transform: translateY(20px);
       transition: opacity 0.6s ease-out, transform 0.6s ease-out;
     }
+
     .fade-in-section.is-visible {
       opacity: 1;
       transform: translateY(0);
     }
 
     /* Feed styles */
-    .feed-grid { display: grid; gap: 18px; grid-template-columns: repeat(12, 1fr); }
-    .feed-card { grid-column: span 6; border-radius: var(--radius); background: color-mix(in oklab, var(--card) 88%, transparent); border: 1px solid color-mix(in oklab, var(--muted) 15%, transparent); padding: 18px; box-shadow: var(--shadow); }
-    .feed-card a.title { font-weight: 800; font-size: 18px; line-height: 1.3; text-decoration: none; color: var(--text); }
-    .feed-card a.title:hover { text-decoration: underline; }
-    .feed-meta { margin: 6px 0 8px; color: var(--muted); font-size: 0.9rem; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .badge { display: inline-block; font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; background: color-mix(in oklab, var(--surface) 92%, transparent); border: 1px solid color-mix(in oklab, var(--muted) 20%, transparent); color: var(--muted); }
-    .feed-desc { color: color-mix(in oklab, var(--text) 90%, transparent); font-size: 0.98rem; margin: 0.5rem 0 0; }
-    .feed-error { color: #fca5a5; }
+    .feed-grid {
+      display: grid;
+      gap: 18px;
+      grid-template-columns: repeat(12, 1fr);
+    }
+
+    .feed-card {
+      grid-column: span 6;
+      border-radius: var(--radius);
+      background: color-mix(in oklab, var(--card) 88%, transparent);
+      border: 1px solid color-mix(in oklab, var(--muted) 15%, transparent);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .feed-card a.title {
+      font-weight: 800;
+      font-size: 18px;
+      line-height: 1.3;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .feed-card a.title:hover {
+      text-decoration: underline;
+    }
+
+    .feed-meta {
+      margin: 6px 0 8px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: color-mix(in oklab, var(--surface) 92%, transparent);
+      border: 1px solid color-mix(in oklab, var(--muted) 20%, transparent);
+      color: var(--muted);
+    }
+
+    .feed-desc {
+      color: color-mix(in oklab, var(--text) 90%, transparent);
+      font-size: 0.98rem;
+      margin: 0.5rem 0 0;
+    }
+
+    .feed-error {
+      color: #fca5a5;
+    }
 
     @media (max-width: 900px) {
-      .hero { grid-template-columns: 1fr; }
-      .grid { grid-template-columns: repeat(6, 1fr); }
-      .span-8 { grid-column: span 6; }
-      .span-6 { grid-column: span 6; }
-      .span-4 { grid-column: span 6; }
+      .hero {
+        grid-template-columns: 1fr;
+      }
 
-      .feed-grid { grid-template-columns: repeat(6, 1fr); }
-      .feed-card { grid-column: span 6; }
+      .grid {
+        grid-template-columns: repeat(6, 1fr);
+      }
+
+      .span-8 {
+        grid-column: span 6;
+      }
+
+      .span-6 {
+        grid-column: span 6;
+      }
+
+      .span-4 {
+        grid-column: span 6;
+      }
+
+      .feed-grid {
+        grid-template-columns: repeat(6, 1fr);
+      }
+
+      .feed-card {
+        grid-column: span 6;
+      }
 
       .nav-links {
         display: none;
         position: fixed;
-        top: 64px; right: 0;
+        top: 64px;
+        right: 0;
         width: 100%;
         height: calc(100% - 64px);
         flex-direction: column;
@@ -141,8 +399,14 @@
         background: var(--surface);
         z-index: 50;
       }
-      .nav-links.nav-open { display: flex; }
-      .nav-links a { font-size: 24px; }
+
+      .nav-links.nav-open {
+        display: flex;
+      }
+
+      .nav-links a {
+        font-size: 24px;
+      }
 
       .hamburger-menu {
         display: block;
@@ -152,6 +416,7 @@
         padding: 8px;
         z-index: 60;
       }
+
       .hamburger-menu .bar {
         display: block;
         width: 25px;
@@ -160,9 +425,18 @@
         background-color: var(--text);
         transition: all 0.3s ease-in-out;
       }
-      .hamburger-menu.is-active .bar:nth-child(2) { opacity: 0; }
-      .hamburger-menu.is-active .bar:nth-child(1) { transform: translateY(8px) rotate(45deg); }
-      .hamburger-menu.is-active .bar:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+
+      .hamburger-menu.is-active .bar:nth-child(2) {
+        opacity: 0;
+      }
+
+      .hamburger-menu.is-active .bar:nth-child(1) {
+        transform: translateY(8px) rotate(45deg);
+      }
+
+      .hamburger-menu.is-active .bar:nth-child(3) {
+        transform: translateY(-8px) rotate(-45deg);
+      }
     }
   </style>
   <script>
@@ -191,10 +465,10 @@
       // Close menu when a link is clicked
       navLinks.querySelectorAll('a').forEach(link => {
         link.addEventListener('click', () => {
-            if (navLinks.classList.contains('nav-open')) {
-                hamburger.classList.remove('is-active');
-                navLinks.classList.remove('nav-open');
-            }
+          if (navLinks.classList.contains('nav-open')) {
+            hamburger.classList.remove('is-active');
+            navLinks.classList.remove('nav-open');
+          }
         });
       });
 
@@ -230,15 +504,31 @@
   <style>
     /* Theme overrides when toggled */
     [data-theme="light"] {
-      --bg: #f8fafc; --surface: #ffffff; --card: #f1f5f9; --muted: #475569; --text: #0f172a; --primary: #0369a1; --accent: #0891b2; --ring: rgba(3,105,161,.25);
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --card: #f1f5f9;
+      --muted: #475569;
+      --text: #0f172a;
+      --primary: #0369a1;
+      --accent: #0891b2;
+      --ring: rgba(3, 105, 161, .25);
       background: var(--bg);
     }
+
     [data-theme="dark"] {
-      --bg: #0b1220; --surface: #0f172a; --card: #111827; --muted: #94a3b8; --text: #e5e7eb; --primary: #38bdf8; --accent: #22d3ee; --ring: rgba(56,189,248,.35);
+      --bg: #0b1220;
+      --surface: #0f172a;
+      --card: #111827;
+      --muted: #94a3b8;
+      --text: #e5e7eb;
+      --primary: #38bdf8;
+      --accent: #22d3ee;
+      --ring: rgba(56, 189, 248, .35);
       background: var(--bg);
     }
   </style>
 </head>
+
 <body>
   <header>
     <div class="container nav">
@@ -274,10 +564,13 @@
       <div class="card">
         <p class="kicker">Hello, I’m</p>
         <h1>Alper Demiryay</h1>
-        <p class="subtitle">Lead Network Engineer building resilient, scalable, and data-driven broadband platforms. I blend deep networking expertise (DPI, BNG, CGNAT) with software engineering to automate operations and turn network data into actionable insights.</p>
+        <p class="subtitle">Lead Network Engineer building resilient, scalable, and data-driven broadband platforms. I
+          blend deep networking expertise (DPI, BNG, CGNAT) with software engineering to automate operations and turn
+          network data into actionable insights.</p>
         <div class="actions">
           <a class="cta" href="mailto:hello@alperdemiryay.com">Email me</a>
-          <a class="pill" href="https://www.linkedin.com/in/alperdemiryay" target="_blank" rel="noreferrer me">LinkedIn</a>
+          <a class="pill" href="https://www.linkedin.com/in/alperdemiryay" target="_blank"
+            rel="noreferrer me">LinkedIn</a>
           <a class="pill" href="https://github.com/alperdemiryay" target="_blank" rel="noreferrer me">GitHub</a>
           <!-- NEW: Prominent CV download in hero -->
           <a class="cta" href="AlperDemiryayCV.pdf" download="AlperDemiryayCV.pdf" aria-label="Download CV as PDF">
@@ -286,7 +579,8 @@
         </div>
       </div>
       <div class="card">
-        <img src="profile.jpg" alt="Alper Demiryay" style="width:100%; border-radius: var(--radius); aspect-ratio: 1/1; object-fit: cover; border: 1px solid color-mix(in oklab, var(--muted) 20%, transparent);">
+        <img src="profile.jpg" alt="Alper Demiryay"
+          style="width:100%; border-radius: var(--radius); aspect-ratio: 1/1; object-fit: cover; border: 1px solid color-mix(in oklab, var(--muted) 20%, transparent);">
       </div>
     </section>
 
@@ -294,13 +588,20 @@
       <h2>About</h2>
       <div class="grid">
         <div class="span-8 card">
-          <p>I’m <strong>Alper Demiryay</strong>, a network engineer in İstanbul specializing in large-scale broadband service provider platforms. My career has progressed from hands-on operations to a strategic engineering role, giving me a unique perspective on building systems—like DPI, BNG, and CGNAT—that are not only powerful but also maintainable and observable.</p>
-          <p>My work blends <strong>network engineering</strong> with <strong>software practices</strong>: Python tooling for audits and migrations, SQL analytics on Vertica/Oracle/Postgres, containers for reproducible POCs, and Grafana for evidence-based decisions. I like turning messy telemetry into clear actions.</p>
-          <p>Outside of work: I’m a regular runner (half-marathon training), a rock/metal guitarist, and a dad of three. I love projects that combine systems thinking with practical impact.</p>
+          <p>I’m <strong>Alper Demiryay</strong>, a network engineer in İstanbul specializing in large-scale broadband
+            service provider platforms. My career has progressed from hands-on operations to a strategic engineering
+            role, giving me a unique perspective on building systems—like DPI, BNG, and CGNAT—that are not only powerful
+            but also maintainable and observable.</p>
+          <p>My work blends <strong>network engineering</strong> with <strong>software practices</strong>: Python
+            tooling for audits and migrations, SQL analytics on Vertica/Oracle/Postgres, containers for reproducible
+            POCs, and Grafana for evidence-based decisions. I like turning messy telemetry into clear actions.</p>
+          <p>Outside of work: I’m a regular runner (Marathon training), a rock/metal guitarist, and a dad of three. I
+            love projects that combine systems thinking with practical impact.</p>
           <div class="actions" style="margin-top:10px">
             <a class="pill" href="#contact">Get in touch</a>
             <a class="pill" href="https://github.com/alperdemiryay" target="_blank" rel="noreferrer me">GitHub</a>
-            <a class="pill" href="https://www.linkedin.com/in/alperdemiryay" target="_blank" rel="noreferrer me">LinkedIn</a>
+            <a class="pill" href="https://www.linkedin.com/in/alperdemiryay" target="_blank"
+              rel="noreferrer me">LinkedIn</a>
           </div>
         </div>
         <div class="span-4 card">
@@ -312,7 +613,8 @@
             <li><strong>Infra:</strong> Docker, Linux, Ansible</li>
             <li><strong>Obs:</strong> Grafana, Prometheus</li>
           </ul>
-          <hr style="border:0; border-top:1px solid color-mix(in oklab, var(--muted) 20%, transparent); margin:12px 0" />
+          <hr
+            style="border:0; border-top:1px solid color-mix(in oklab, var(--muted) 20%, transparent); margin:12px 0" />
           <p class="kicker">Highlights</p>
           <ul class="muted" style="margin:0; padding-left:18px">
             <li>Led technical evaluations (RFI/RFP/POC) for multi-vendor DPI platforms.</li>
@@ -329,65 +631,84 @@
         <div class="span-4 card">
           <h3>Lead Broadband Services Professional</h3>
           <p class="muted">Turkcell · Jan 2024 — Present</p>
-          <p>Leading the technical evaluation (RFI/RFP/POC) process for next-generation DPI platforms. Architecting BNG transformation strategies and designing resilient data pipelines for network analytics on Vertica and GaussDB.</p>
+          <p>Leading the technical evaluation (RFI/RFP/POC) process for next-generation DPI platforms. Architecting BNG
+            transformation strategies and designing resilient data pipelines for network analytics on Vertica and
+            GaussDB.</p>
         </div>
         <div class="span-4 card">
           <h3>Broadband Services Planning & Engineering Expert</h3>
           <p class="muted">Turkcell · Aug 2021 — Jan 2024</p>
-          <p>Designed and implemented QoS policies for fixed and mobile networks. Managed CGNAT capacity and performance. Developed Python scripts and Ansible playbooks to automate configuration validation and network audits.</p>
+          <p>Designed and implemented QoS policies for fixed and mobile networks. Managed CGNAT capacity and
+            performance. Developed Python scripts and Ansible playbooks to automate configuration validation and network
+            audits.</p>
         </div>
         <div class="span-4 card">
           <h3>Core Network Operations Expert</h3>
           <p class="muted">Turkcell · Nov 2018 — Aug 2021</p>
-          <p>Provided Tier 3/4 operational support for critical broadband platforms. Led incident response for high-impact outages, performed root cause analysis, and drove resiliency improvements based on performance monitoring and KPIs.</p>
+          <p>Provided Tier 3/4 operational support for critical broadband platforms. Led incident response for
+            high-impact outages, performed root cause analysis, and drove resiliency improvements based on performance
+            monitoring and KPIs.</p>
         </div>
       </div>
     </section>
 
     <section id="projects" class="fade-in-section">
       <h2>Projects</h2>
-      <p class="muted" style="margin-top:-6px">A few things I built or maintain. More at <a href="https://github.com/alperdemiryay" target="_blank" rel="noreferrer">github.com/alperdemiryay</a>.</p>
+      <p class="muted" style="margin-top:-6px">A few things I built or maintain. More at <a
+          href="https://github.com/alperdemiryay" target="_blank" rel="noreferrer">github.com/alperdemiryay</a>.</p>
       <div class="grid">
         <article class="span-4 card project">
           <div>
-            <h3><a href="https://github.com/alperdemiryay/TextFSM_Tester_Gui" target="_blank" rel="noreferrer">TextFSM Tester GUI</a></h3>
+            <h3><a href="https://github.com/alperdemiryay/TextFSM_Tester_Gui" target="_blank" rel="noreferrer">TextFSM
+                Tester GUI</a></h3>
             <p class="muted">Python · Network parsing · GUI</p>
-            <p>Speeds up network automation development by providing a live GUI for testing TextFSM templates against device output, helping engineers build reliable parsers faster.</p>
+            <p>Speeds up network automation development by providing a live GUI for testing TextFSM templates against
+              device output, helping engineers build reliable parsers faster.</p>
           </div>
         </article>
         <article class="span-4 card project">
           <div>
-            <h3><a href="https://github.com/alperdemiryay/Domain_Reachability_Check" target="_blank" rel="noreferrer">Domain Reachability Check</a></h3>
+            <h3><a href="https://github.com/alperdemiryay/Domain_Reachability_Check" target="_blank"
+                rel="noreferrer">Domain Reachability Check</a></h3>
             <p class="muted">Python · Async checks · SQLite</p>
-            <p>A concurrent network utility to verify DNS and HTTP reachability for thousands of domains. Ideal for validating large-scale firewall rules or checking the effectiveness of ad-block lists.</p>
+            <p>A concurrent network utility to verify DNS and HTTP reachability for thousands of domains. Ideal for
+              validating large-scale firewall rules or checking the effectiveness of ad-block lists.</p>
           </div>
         </article>
         <article class="span-4 card project">
           <div>
-            <h3><a href="https://github.com/alperdemiryay/Cgnat_Ip_Check" target="_blank" rel="noreferrer">CGNAT IP Check</a></h3>
+            <h3><a href="https://github.com/alperdemiryay/Cgnat_Ip_Check" target="_blank" rel="noreferrer">CGNAT IP
+                Check</a></h3>
             <p class="muted">Python · Broadband ops</p>
-            <p>A command-line tool to simplify CGNAT log analysis. Quickly determines if an IP address falls within a CGNAT range, streamlining troubleshooting for support teams and network operators.</p>
+            <p>A command-line tool to simplify CGNAT log analysis. Quickly determines if an IP address falls within a
+              CGNAT range, streamlining troubleshooting for support teams and network operators.</p>
           </div>
         </article>
         <article class="span-4 card project">
           <div>
-            <h3><a href="https://github.com/alperdemiryay/PortScanMT" target="_blank" rel="noreferrer">PortScanMT</a></h3>
+            <h3><a href="https://github.com/alperdemiryay/PortScanMT" target="_blank" rel="noreferrer">PortScanMT</a>
+            </h3>
             <p class="muted">Python · Multithreaded scanner</p>
-            <p>Lightweight multithreaded TCP port scanner with clean output for quick reachability sweeps during troubleshooting.</p>
+            <p>Lightweight multithreaded TCP port scanner with clean output for quick reachability sweeps during
+              troubleshooting.</p>
           </div>
         </article>
         <article class="span-4 card project">
           <div>
-            <h3><a href="https://github.com/alperdemiryay/md5HashDecoder" target="_blank" rel="noreferrer">md5HashDecoder</a></h3>
+            <h3><a href="https://github.com/alperdemiryay/md5HashDecoder" target="_blank"
+                rel="noreferrer">md5HashDecoder</a></h3>
             <p class="muted">Python · Security</p>
-            <p>Small utility that attempts to decode MD5 hashes using common strategies—useful during log analysis and quick checks.</p>
+            <p>Small utility that attempts to decode MD5 hashes using common strategies—useful during log analysis and
+              quick checks.</p>
           </div>
         </article>
         <article class="span-4 card project">
           <div>
-            <h3><a href="https://github.com/alperdemiryay/imkbStockPricePredict" target="_blank" rel="noreferrer">IMKB Stock Price Predict</a></h3>
+            <h3><a href="https://github.com/alperdemiryay/imkbStockPricePredict" target="_blank" rel="noreferrer">IMKB
+                Stock Price Predict</a></h3>
             <p class="muted">Python · Time series · ML</p>
-            <p>A personal project to explore time-series forecasting and machine learning fundamentals using Python. Implements data preparation, feature engineering, and model evaluation for financial data.</p>
+            <p>A personal project to explore time-series forecasting and machine learning fundamentals using Python.
+              Implements data preparation, feature engineering, and model evaluation for financial data.</p>
           </div>
         </article>
       </div>
@@ -395,7 +716,8 @@
 
     <section id="writing" class="fade-in-section">
       <h2>Writing</h2>
-      <p class="muted" style="margin-top:-6px">Thoughts on networking, automation, and data. You can also <a href="/rss.xml" target="_blank" rel="noopener">subscribe via RSS</a>.</p>
+      <p class="muted" style="margin-top:-6px">Thoughts on networking, automation, and data. You can also <a
+          href="/rss.xml" target="_blank" rel="noopener">subscribe via RSS</a>.</p>
 
       <!-- RSS FEED: container -->
       <section id="rss-feed" aria-labelledby="rss-feed-heading" class="feed">
@@ -408,19 +730,21 @@
     <section id="contact" class="fade-in-section">
       <h2>Contact</h2>
       <div class="card">
-        <p>Want to collaborate or compare notes on broadband networking, DPI/BNG/CGNAT, or data pipelines? Email is best — I read every message.</p>
+        <p>Want to collaborate or compare notes on broadband networking, DPI/BNG/CGNAT, or data pipelines? Email is best
+          — I read every message.</p>
         <div class="actions">
           <a class="cta" href="mailto:hello@alperdemiryay.com">hello@alperdemiryay.com</a>
-          <a class="pill" href="https://www.linkedin.com/in/alperdemiryay" target="_blank" rel="noreferrer me">LinkedIn</a>
+          <a class="pill" href="https://www.linkedin.com/in/alperdemiryay" target="_blank"
+            rel="noreferrer me">LinkedIn</a>
           <a class="pill" href="https://github.com/alperdemiryay" target="_blank" rel="noreferrer me">GitHub</a>
         </div>
       </div>
     </section>
 
     <footer class="footer container">
-        <div style="text-align:center;">
-            &copy; 2025 Alper Demiryay. All Rights Reserved.
-        </div>
+      <div style="text-align:center;">
+        &copy; 2025 Alper Demiryay. All Rights Reserved.
+      </div>
     </footer>
 
   </main>
@@ -447,7 +771,7 @@
 
     function sanitizeText(s) {
       return (s || '').replace(/[&<>"']/g, ch =>
-        ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+        ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
     }
 
     function truncate(s, n = 180) {
@@ -531,4 +855,5 @@
     loadFeed();
   </script>
 </body>
+
 </html>
