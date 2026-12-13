@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Network Tools · Subnet Calculator, CIDR Aggregator &amp; Text Parser | Alper Demiryay</title>
+<title>Network Tools · Subnet Calculator, CIDR Aggregator, Text Parser &amp; Diagnostics | Alper Demiryay</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:light;--bg:#f8fafc;--surface:white;--text:#0f172a;--muted:#475569;--primary:#0369a1;--line:#dbe4ed;--tint:#eaf6fc;--error:#b42318}
@@ -75,6 +75,23 @@ textarea:focus{outline:2px solid var(--primary)}
 #grid tr+tr{border-top:1px solid var(--line)}
 #grid tr:hover{background:var(--bg)}
 @media(max-width:930px){#parser .editors{grid-template-columns:minmax(0,1fr)}#parser textarea{height:150px;font-size:16px}}
+#hosts{height:132px;font-size:16px}
+#diagnostics input{width:auto;accent-color:var(--primary);vertical-align:middle;margin:0 5px 0 0}
+.checks{display:flex;gap:16px;flex-wrap:wrap;margin:14px 0}
+.checks label{margin:0}
+#diagnostics label{cursor:pointer}
+#diagnostics .permit{font-weight:500;margin:14px 0}
+#diagRun{background:var(--primary);color:var(--bg);font-weight:650}
+#diagStatus{flex:1 1 160px;overflow-wrap:anywhere}
+#diagResults{margin:16px 0}
+#diagResults section{border:1px solid var(--line);border-radius:12px;margin:10px 0;padding:14px;overflow-wrap:anywhere}
+#diagResults h3{margin:0 0 8px;font-size:17px}
+#diagResults div{display:grid;grid-template-columns:110px minmax(0,1fr);border-top:1px solid var(--line);padding:8px 0;font-size:14px}
+#diagResults code{white-space:pre-wrap;font-size:14px}
+#diagnostics details{margin-top:16px;font-size:14px}
+#diagnostics summary{cursor:pointer;color:var(--primary)}
+#diagnostics details p{margin:8px 0}
+@media(max-width:520px){#diagResults div{grid-template-columns:1fr;gap:4px}}
 </style>
 <script>
 const root = document.documentElement;
@@ -89,7 +106,7 @@ try { root.dataset.theme = localStorage.getItem('theme') || root.dataset.theme; 
 </div></header>
 <main>
 <aside><h1>Tools</h1>
-<nav aria-label="Tools"><a href="#subnet" aria-current="page">Subnet calculator</a><a href="#aggregate">CIDR aggregator</a><a href="#parser">Regex &amp; TextFSM</a></nav>
+<nav aria-label="Tools"><a href="#subnet" aria-current="page">Subnet calculator</a><a href="#aggregate">CIDR aggregator</a><a href="#parser">Regex &amp; TextFSM</a><a href="#diagnostics">Network diagnostics</a></nav>
 </aside>
 <article id="subnet">
 <h2>Subnet calculator</h2>
@@ -178,6 +195,26 @@ try { root.dataset.theme = localStorage.getItem('theme') || root.dataset.theme; 
 </div>
 <div id="grid" tabindex="0" aria-label="Parsed results"></div>
 <div class="row"><p id="range"></p><div id="paging" hidden><button id="prev">Previous</button> <button id="next">Next</button></div></div>
+</article>
+<article id="diagnostics" hidden>
+<div class="row"><h2>Network diagnostics</h2><button id="diagExample">Load example</button></div>
+<p>Check public DNS, browser HTTPS and BGP announcements.</p>
+<label for="hosts">Public domains or IP addresses · up to 5, one per line</label>
+<textarea id="hosts" placeholder="alperdemiryay.com" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+<div class="checks">
+<label><input type="checkbox" id="dnsCheck" checked> DNS / PTR</label>
+<label><input type="checkbox" id="httpsCheck" checked> Browser HTTPS</label>
+<label><input type="checkbox" id="bgpCheck" checked> BGP &amp; ASN</label>
+</div>
+<p>Domains always require Google DNS. For IPs, DNS enables reverse lookup. RIPEstat receives public IPs for BGP. HTTPS sends a HEAD request from your browser. Do not enter confidential targets.</p>
+<label class="permit"><input type="checkbox" id="permit"> I am authorized to check these targets and share them with the selected services.</label>
+<div class="row summary"><p id="diagStatus" role="status">Ready</p><div><button id="diagClear">Clear</button> <button id="diagRun">Run checks</button></div></div>
+<div id="diagResults"></div>
+<div class="row"><p>Sources · <a href="https://dns.google/" rel="noreferrer">Google Public DNS</a> / <a href="https://stat.ripe.net/" rel="noreferrer">RIPEstat</a></p>
+<div><button disabled id="diagCSV">CSV ↓</button> <button disabled id="diagJSON">JSON ↓</button></div></div>
+<details><summary>How to read the results</summary>
+<p>DNS shows public A and AAAA records or PTR for IPs. Your device may resolve a different address. BGP shows the announced prefix and origin AS for the first public IP per family, not your local routing table.</p>
+<p>HTTPS checks the root URL without cookies or following redirects. Time includes connection setup and browser overhead. Cross-origin sites without CORS permission can appear inconclusive even when online. IP checks may fail certificate validation.</p></details>
 </article>
 </main>
 <script type="module">
@@ -295,7 +332,7 @@ $('#download').onclick = () => {
   setTimeout(() => URL.revokeObjectURL(link.href),1000);
 };
 function route() {
-  const active = ['#aggregate','#parser'].includes(location.hash) ? location.hash : '#subnet';
+  const active = ['#aggregate','#parser','#diagnostics'].includes(location.hash) ? location.hash : '#subnet';
   for (const link of document.querySelectorAll('nav a')) {
     $(link.hash).hidden = link.hash !== active;
     if (link.hash === active) link.setAttribute('aria-current','page');
@@ -308,5 +345,6 @@ window.addEventListener('hashchange',route);
 route();
 </script>
 <script type="module" src="./parser.js"></script>
+<script type="module" src="./diagnostics.mjs"></script>
 </body>
 </html>
