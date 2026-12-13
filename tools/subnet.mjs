@@ -22,7 +22,7 @@ function ipv6(ip) {
     .reduce((n,p) => (n << 16n) | BigInt('0x' + p), 0n);
 }
 
-function format6(n) {
+export function format6(n) {
   const groups = n.toString(16).padStart(32,'0').match(/..../g).map(p => parseInt(p,16).toString(16));
   // Compress the first longest run of at least two zero groups.
   let best = -1, length = 1;
@@ -36,18 +36,25 @@ function format6(n) {
     groups.slice(0,best).join(':') + '::' + groups.slice(best + length).join(':');
 }
 
-export function calculate(input) {
+export function parseNetwork(input) {
   const match = /^([^/\s]+)\s*\/\s*(0|[1-9]\d{0,2})$/.exec(input.trim());
   if (!match) throw Error('Include a prefix length, for example 192.168.1.10/24 or 2001:db8::1/64.');
   const [, ip, prefix] = match;
   const v6 = ip.includes(':'), bits = v6 ? 128 : 32;
   if (+prefix > bits) throw Error('Prefix length must be between 0 and ' + bits + '.');
   const value = v6 ? ipv6(ip) : ipv4(ip);
-  const format = v6 ? format6 : n => [24n,16n,8n,0n].map(s => (n >> s) & 255n).join('.');
   const total = 1n << BigInt(bits - prefix);
   const wildcard = total - 1n;
   const mask = ((1n << BigInt(bits)) - 1n) ^ wildcard;
   const start = value & mask, end = start | wildcard;
+  return {v6, prefix, mask, wildcard, start, end, total};
+}
+
+export const format4 = n => [24n,16n,8n,0n].map(s => (n >> s) & 255n).join('.');
+
+export function calculate(input) {
+  const {v6, prefix, mask, wildcard, start, end, total} = parseNetwork(input);
+  const format = v6 ? format6 : format4;
   const skip = v6 || +prefix >= 31 ? 0n : 1n;
   return {v6, prefix, network: format(start) + '/' + prefix, start: format(start),
     end: format(end), first: format(start + skip), last: format(end - skip),
