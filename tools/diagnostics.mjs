@@ -301,3 +301,4 @@ function download(csv) {
 }
 $('diagCSV').onclick=()=>download(true);
 $('diagJSON').onclick=()=>download(false);
+export {dns, https};
