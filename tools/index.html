@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Network Tools · Subnet Calculator, CIDR Aggregator, Text Parser &amp; Diagnostics | Alper Demiryay</title>
+<title>Tools · Networking, Running &amp; Guitar | Alper Demiryay</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:light;--bg:#f8fafc;--surface:white;--text:#0f172a;--muted:#475569;--primary:#0369a1;--line:#dbe4ed;--tint:#eaf6fc;--error:#b42318}
@@ -119,6 +119,26 @@ textarea:focus{outline:2px solid var(--primary)}
 #tls .bad{color:var(--error)}
 #tls dd{font-size:14px}
 #tls dl div:last-child{grid-column:1/-1}
+#pace,#guitar{overflow-wrap:anywhere}
+#pace .row,#guitar .row,#guitar .summary,#pace .summary{margin-top:16px}
+#pace .fields,#chords{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(165px,100%),1fr));gap:12px}
+#pace input[data-auto]{color:var(--primary);border-color:var(--primary);background:var(--tint)}
+#pace select,#guitar select{max-width:100%;background:var(--surface);color:inherit;border:1px solid var(--line);border-radius:8px;padding:7px;font:inherit}
+#pace table{width:100%;border-collapse:collapse;text-align:right;font:14px/2.3 ui-monospace,monospace}
+#pace th,#pace td{border-bottom:1px solid var(--line)}
+#pace th:first-child,#pace td:first-child{text-align:left}
+#pace tbody tr:last-child{color:var(--primary);font-weight:700}
+#paceAnswer,#keyTitle{font-size:22px}
+#paceHint,#noteHint{margin-top:10px}
+#chords{margin-top:16px}
+#chords section{text-align:center;border:1px solid var(--line);border-radius:12px;padding:14px 8px}
+#chords svg{width:145px;max-width:100%;display:block;margin:auto}
+#chords strong{font-size:19px}
+#chords button{margin-top:10px}
+#chords code{display:block;margin:6px 0}
+#guitar .examples,#pace .examples{margin-bottom:0}
+#pace label,#guitar label{margin-top:14px}
+#paceHint[role=alert],#noteHint[role=alert]{color:var(--error)}
 </style>
 <script>
 const root = document.documentElement;
@@ -133,7 +153,7 @@ try { root.dataset.theme = localStorage.getItem('theme') || root.dataset.theme; 
 </div></header>
 <main>
 <aside><h1>Tools</h1>
-<nav aria-label="Tools"><a href="#subnet" aria-current="page">Subnet calculator</a><a href="#aggregate">CIDR aggregator</a><a href="#parser">Regex &amp; TextFSM</a><a href="#diagnostics">Network diagnostics</a><a href="#scope">Scope validator</a><a href="#tls">TLS inspector</a></nav>
+<nav aria-label="Tools"><a href="#subnet" aria-current="page">Subnet calculator</a><a href="#aggregate">CIDR aggregator</a><a href="#parser">Regex &amp; TextFSM</a><a href="#diagnostics">Network diagnostics</a><a href="#scope">Scope validator</a><a href="#tls">TLS inspector</a><a href="#pace">Running pace</a><a href="#guitar">Guitar harmony</a></nav>
 </aside>
 <article id="subnet">
 <h2>Subnet calculator</h2>
@@ -313,6 +333,37 @@ try { root.dataset.theme = localStorage.getItem('theme') || root.dataset.theme; 
 <div class="row"><button id="tlsSave">Download chain</button><button id="tlsJSON">Export JSON</button></div>
 </section>
 </article>
+<article id="pace" hidden>
+<h2>Running Pace Calculator</h2>
+<p>Enter any two values. The highlighted field updates automatically. Edit it to recalculate the other value.</p>
+<div class="examples" id="races"><button data-km="5">5K</button><button data-km="10">10K</button><button data-km="21.0975">Half marathon</button><button data-km="42.195">Marathon</button><button data-km="50">50K</button></div>
+<div class="fields">
+<div><label for="runDist">Distance (km)</label><input id="runDist" inputmode="decimal" placeholder="10" autocomplete="off"></div>
+<div><label for="runTime">Time (h:mm:ss)</label><input id="runTime" placeholder="00:50:00" autocomplete="off"></div>
+<div><label for="runPace">Pace (min/km)</label><input id="runPace" placeholder="5:00" autocomplete="off"></div>
+</div>
+<div class="row"><p>Time also accepts mm:ss. Use m:ss for pace.</p><button id="runClear">Clear</button></div>
+<p id="paceHint" aria-live="polite"></p>
+<div id="runReport" hidden>
+<div class="summary" aria-live="polite"><strong id="paceAnswer"></strong><p id="runSpeed"></p></div>
+<div class="row"><strong>Even splits</strong><select id="runStep" aria-label="Split interval"><option value="1">Every 1 km</option><option value="5">Every 5 km</option><option value="10">Every 10 km</option></select></div>
+<table><thead><tr><th>km</th><th>Split</th><th>Elapsed</th></tr></thead><tbody id="runRows"></tbody></table>
+</div></article>
+<article id="guitar" hidden>
+<h2>Guitar Harmony Explorer</h2>
+<p>Enter notes from a melody to explore possible keys and guitar chords. Try letter names or fixed Do, including sharps and flats.</p>
+<label for="melody">Melody notes</label><input id="melody" spellcheck="false" autocomplete="off" placeholder="C D E F G A B C">
+<div class="examples" id="songs"><button>C D E F G A B C</button><button>A B C D E F G A</button><button>Sol La Si Do Re Mi Fa# Sol</button><button id="songClear">Clear</button></div>
+<p id="noteHint" aria-live="polite"></p>
+<div id="songReport" hidden>
+<div class="summary"><strong id="keyTitle"></strong><p id="scaleNotes"></p><p id="keyInfo"></p></div>
+<div class="row"><div><label for="keyChoice">Possible keys</label><select id="keyChoice"></select></div>
+<div><label for="chordKind">Harmony</label><select id="chordKind"><option>Triads</option><option>Sevenths</option></select></div></div>
+<label for="toneChoice">Show chords containing</label><select id="toneChoice"></select>
+<p id="progression" style="margin:14px 0"></p>
+<p>Standard tuning · Low E to high E, left to right. X means mute, 0 means open. Numbers show frets. Strum plays the displayed shape.</p>
+<div id="chords"></div></div>
+</article>
 </main>
 <script type="module">
 import {calculate} from './subnet.mjs';
@@ -362,7 +413,7 @@ function render() {
   $('#results').hidden = false;
 }
 input.oninput = render;
-document.querySelectorAll('.examples button').forEach(button => {
+document.querySelectorAll('#subnet .examples button').forEach(button => {
   button.onclick = () => { input.value = button.textContent; render(); };
 });
 $('#copy').onclick = async event => {
@@ -430,7 +481,7 @@ $('#download').onclick = () => {
 };
 function route() {
   if(location.hash==="#inventory") history.replaceState(null,"","#scope");
-  const active = ['#aggregate','#parser','#diagnostics','#scope','#tls'].includes(location.hash) ? location.hash : '#subnet';
+  const active = ['#aggregate','#parser','#diagnostics','#scope','#tls','#pace','#guitar'].includes(location.hash) ? location.hash : '#subnet';
   for (const link of document.querySelectorAll('nav a')) {
     $(link.hash).hidden = link.hash !== active;
     if (link.hash === active) link.setAttribute('aria-current','page');
@@ -444,5 +495,5 @@ route();
 </script>
 <script type="module" src="./parser.js"></script>
 <script type="module" src="./diagnostics.mjs?v=4"></script>
-<script type="module" src="./scope.mjs"></script><script type="module" src="./tls.mjs"></script></body>
+<script type="module" src="./scope.mjs"></script><script type="module" src="./tls.mjs"></script><script type="module" src="./pace.mjs"></script><script type="module" src="./guitar.mjs"></script></body>
 </html>
