@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Network Tools · IPv4 &amp; IPv6 Subnet Calculator | Alper Demiryay</title>
+<title>Network Tools · Subnet Calculator, CIDR Aggregator &amp; Text Parser | Alper Demiryay</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:light;--bg:#f8fafc;--surface:white;--text:#0f172a;--muted:#475569;--primary:#0369a1;--line:#dbe4ed;--tint:#eaf6fc;--error:#b42318}
@@ -55,6 +55,26 @@ textarea:focus{outline:2px solid var(--primary)}
 #notice{white-space:pre-line;margin-top:10px;max-height:140px;overflow:auto;color:var(--error)}
 .actions{margin-top:16px}
 @media(max-width:640px){.panes{grid-template-columns:minmax(0,1fr)}textarea{height:164px;font-size:16px}.modes button{font-size:13px}nav a+a{margin:0}}
+#parser .engines,#parser .actions,#flags{display:flex;gap:6px;flex-wrap:wrap}
+#parser .editors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:16px 0}
+#parser label{margin:0}
+#parser textarea{height:190px;font-size:14px;line-height:1.55;margin-bottom:7px;tab-size:2}
+#flags[hidden]{display:none}
+#flags label{font-size:12px;color:var(--muted);font-weight:500}
+#flags input{width:auto;margin:0;vertical-align:middle;accent-color:var(--primary)}
+#parser select{background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px}
+#engineInfo{margin-top:8px}
+#parser .runbar{padding:10px 12px;background:var(--tint);border-radius:10px;margin-bottom:18px}
+#progress{flex:1 1 175px;overflow-wrap:anywhere;white-space:pre-wrap}
+#progress.error{color:var(--error)}
+#run{background:var(--primary);color:var(--bg);font-weight:600;padding-inline:20px}
+#grid{overflow:auto;max-height:360px;margin:10px 0;border:1px solid var(--line);border-radius:10px}
+#grid table{border-collapse:collapse;width:100%;text-align:left;font:14px/1.5 monospace}
+#grid th,#grid td,#grid pre{padding:9px 12px;margin:0;white-space:pre}
+#grid th{position:sticky;top:0;background:var(--tint);font:600 13px system-ui}
+#grid tr+tr{border-top:1px solid var(--line)}
+#grid tr:hover{background:var(--bg)}
+@media(max-width:930px){#parser .editors{grid-template-columns:minmax(0,1fr)}#parser textarea{height:150px;font-size:16px}}
 </style>
 <script>
 const root = document.documentElement;
@@ -69,7 +89,7 @@ try { root.dataset.theme = localStorage.getItem('theme') || root.dataset.theme; 
 </div></header>
 <main>
 <aside><h1>Tools</h1>
-<nav aria-label="Tools"><a href="#subnet" aria-current="page">Subnet calculator</a><a href="#aggregate">CIDR aggregator</a></nav>
+<nav aria-label="Tools"><a href="#subnet" aria-current="page">Subnet calculator</a><a href="#aggregate">CIDR aggregator</a><a href="#parser">Regex &amp; TextFSM</a></nav>
 </aside>
 <article id="subnet">
 <h2>Subnet calculator</h2>
@@ -118,6 +138,46 @@ try { root.dataset.theme = localStorage.getItem('theme') || root.dataset.theme; 
 <p id="notice"></p>
 </div>
 <div class="row actions"><button id="example">Load example</button><button id="download" disabled>Download .txt ↓</button></div>
+</article>
+<article id="parser" hidden>
+<div class="row">
+<h2>Text parser</h2>
+<div class="engines" role="group" aria-label="Parser engine">
+<button id="rx" aria-pressed="true">Regex</button><button id="fsm" aria-pressed="false">TextFSM</button>
+</div>
+</div>
+<p id="engineInfo"></p>
+<div class="editors">
+<div>
+<div class="row"><label for="pattern" id="patternLabel">01 · Pattern</label><button id="sample">Example</button></div>
+<textarea id="pattern" autocomplete="off" autocapitalize="off" spellcheck="false" wrap="off"></textarea>
+<div id="flags">
+<label><input type="checkbox" value="i"> Ignore case</label>
+<label><input type="checkbox" value="m" checked> Multiline</label>
+<label><input type="checkbox" value="s"> Dot all</label>
+</div>
+</div>
+<div>
+<div class="row"><label for="raw">02 · Input text</label><button id="openFile">Open file</button></div>
+<input hidden type="file" id="localFile">
+<textarea id="raw" autocomplete="off" autocapitalize="off" spellcheck="false" wrap="off"></textarea>
+<p id="size"></p>
+</div>
+</div>
+<div class="row runbar">
+<p id="progress" role="status"></p>
+<div><button id="resetParser">Clear</button> <button id="run">Parse ↵</button></div>
+</div>
+<div class="row">
+<b>03 · Results</b>
+<div class="actions">
+<select id="view" aria-label="Output format"><option>Table</option><option>JSON</option><option>CSV</option></select>
+<button id="copyRows" disabled>Copy all</button>
+<button id="saveRows" disabled>Download</button>
+</div>
+</div>
+<div id="grid" tabindex="0" aria-label="Parsed results"></div>
+<div class="row"><p id="range"></p><div id="paging" hidden><button id="prev">Previous</button> <button id="next">Next</button></div></div>
 </article>
 </main>
 <script type="module">
@@ -235,7 +295,7 @@ $('#download').onclick = () => {
   setTimeout(() => URL.revokeObjectURL(link.href),1000);
 };
 function route() {
-  const active = location.hash === '#aggregate' ? '#aggregate' : '#subnet';
+  const active = ['#aggregate','#parser'].includes(location.hash) ? location.hash : '#subnet';
   for (const link of document.querySelectorAll('nav a')) {
     $(link.hash).hidden = link.hash !== active;
     if (link.hash === active) link.setAttribute('aria-current','page');
@@ -247,5 +307,6 @@ function route() {
 window.addEventListener('hashchange',route);
 route();
 </script>
+<script type="module" src="./parser.js"></script>
 </body>
 </html>
