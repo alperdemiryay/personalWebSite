@@ -6,11 +6,11 @@ export async function onRequestGet({request}) {
      /\.(local|internal|lan|corp|home|localhost|test|invalid|onion|arpa)$/.test(host))
     return reply({error:'Enter a public domain without port or path.'},400);
   try {
-    const r=await fetch('https://ssl.sh/api/v1/chain?host='+host,{redirect:'error',signal:AbortSignal.timeout(25000)});
+    const r=await fetch('https://ssl.sh/api/v1/chain?host='+host,{redirect:'manual',headers:{Accept:'application/json','User-Agent':'AlperTLSInspector/1.0'}});
     if(r.status===429) return reply({error:'Lookup limit reached. Try again later.'},429);
-    if(!r.ok) throw Error();
+    if(!r.ok) return reply({error:'Certificate provider returned HTTP '+r.status},424);
     const x=await r.json();
-    if(x.host!==host||x.port!==443||!x.pem_fullchain?.startsWith('-----BEGIN CERTIFICATE-----')||x.pem_fullchain.length>262144) throw Error();
+    if(x.host!==host||x.port!==443||!x.pem_fullchain?.startsWith('-----BEGIN CERTIFICATE-----')||x.pem_fullchain.length>262144) return reply({error:'Invalid chain response.'},424);
     return reply({pem:x.pem_fullchain,complete:x.chain_complete===true});
-  } catch {return reply({error:'Could not retrieve a public certificate chain. Retry or import the chain locally.'},502);}
+  } catch (e) {return reply({error:'Could not retrieve a public certificate chain. Retry or import the chain locally.' ,type:e.name},424);}
 }
