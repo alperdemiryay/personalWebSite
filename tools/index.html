@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network Tools · IPv4 &amp; IPv6 Subnet Calculator | Alper Demiryay</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--bg:#f8fafc;--surface:white;--text:#0f172a;--muted:#475569;--primary:#0369a1;--line:#dbe4ed;--tint:#eaf6fc;--error:#b42318}
+[data-theme=dark]{color-scheme:dark;--bg:#0b1220;--surface:#0f172a;--text:#e5e7eb;--muted:#a4b4c9;--primary:#38bdf8;--line:#293952;--tint:#102a40;--error:#fda49d}
+body{margin:0;background:radial-gradient(ellipse at top right,#38bdf811,transparent 60%),var(--bg);color:var(--text);font:16px/1.5 system-ui,sans-serif;min-height:100vh}
+header,article{background:var(--surface);border-bottom:1px solid var(--line)}
+.bar,main{max-width:1100px;margin:auto;padding:0 22px}
+.bar,.row,.examples{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.bar,.row{justify-content:space-between}
+.bar{min-height:64px}
+a,button,strong,span{color:var(--primary)}
+a{text-decoration:none}
+.brand{font-weight:700;color:var(--text);margin-right:auto}
+button{cursor:pointer;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font:inherit;font-size:14px}
+button:hover,button:focus-visible{border-color:var(--primary)}
+main{display:grid;grid-template-columns:210px minmax(0,1fr);gap:36px;margin-top:42px;padding-bottom:48px}
+h1,h2,p,dl,dd{margin:0}
+h1{font-size:30px;margin-bottom:18px}
+h2{font-size:clamp(22px,3vw,28px);letter-spacing:-.6px}
+nav a{display:block;padding:11px 14px;border-radius:10px;font-size:15px;font-weight:600}
+[aria-current],.summary{background:var(--tint)}
+article{border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,30px);box-shadow:0 12px 40px #0f172a08}
+p,dt,.examples{color:var(--muted);font-size:14px}
+label{display:block;font-weight:600;font-size:14px;margin:22px 0 7px}
+input,dd,.examples button{font-family:ui-monospace,Consolas,monospace}
+input{width:100%;padding:14px;border-radius:10px;background:var(--bg);color:inherit;border:1px solid var(--line);font-size:17px}
+input:focus{outline:2px solid var(--primary)}
+.examples{gap:8px;margin:12px 0 22px}
+.examples button{font-size:13px}
+.summary{padding:16px;border-radius:12px}
+#network{display:block;font:600 clamp(18px,3vw,24px) monospace;overflow-wrap:anywhere}
+dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
+dl div{padding:14px 0;border-bottom:1px solid var(--line)}
+dd{overflow-wrap:anywhere;margin-top:3px}
+#note{margin-top:16px}
+#error{color:var(--error)}
+@media(max-width:760px){main{display:block;margin-top:18px}nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}h1{font-size:22px;margin-bottom:8px}nav a{padding:6px 10px}.bar,main{padding-inline:12px}}
+@media(max-width:540px){dl{grid-template-columns:1fr}.bar{gap:7px}.bar a{font-size:14px}}
+</style>
+<script>
+const root = document.documentElement;
+root.dataset.theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+try { root.dataset.theme = localStorage.getItem('theme') || root.dataset.theme; } catch {}
+</script>
+</head>
+<body>
+<header><div class="bar">
+<a class="brand" href="/">alper<strong>demiryay</strong>.com</a>
+<a href="/">Home</a><button id="theme" aria-label="Toggle color theme">◐</button>
+</div></header>
+<main>
+<aside><h1>Tools</h1>
+<nav aria-label="Tools"><a href="#subnet" aria-current="page">Subnet calculator</a></nav>
+</aside>
+<article id="subnet">
+<h2>Subnet calculator</h2>
+<p>IPv4 and IPv6 calculations run entirely in your browser.</p>
+<label for="address">IP address or network with CIDR prefix</label>
+<input id="address" value="192.168.1.10/24" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="error">
+<div class="examples">Try
+<button>192.168.1.10/24</button><button>10.0.0.4/31</button><button>2001:db8::1/64</button>
+</div>
+<div aria-live="polite" aria-atomic="true">
+<p id="error"></p>
+<section id="results" hidden>
+<div class="summary">
+<div class="row"><strong id="family"></strong><button id="copy">Copy CIDR</button></div>
+<output id="network" for="address"></output>
+</div>
+<dl></dl><p id="note"></p>
+</section>
+</div>
+<noscript>Enable JavaScript to calculate a subnet.</noscript>
+</article>
+</main>
+<script type="module">
+import {calculate} from './subnet.mjs';
+const $ = selector => document.querySelector(selector);
+const input = $('#address');
+$('#theme').onclick = () => {
+  const page = document.documentElement;
+  page.dataset.theme = page.dataset.theme === 'dark' ? 'light' : 'dark';
+  try { localStorage.setItem('theme', page.dataset.theme); } catch {}
+};
+function render() {
+  $('#results').hidden = true;
+  $('#copy').textContent = 'Copy CIDR';
+  $('#error').textContent = '';
+  input.removeAttribute('aria-invalid');
+  if (!input.value.trim()) return;
+  let net;
+  try { net = calculate(input.value); }
+  catch (error) {
+    $('#error').textContent = error.message;
+    input.setAttribute('aria-invalid','true');
+    return;
+  }
+  const {v6,prefix,network,start,end,first,last,mask,wildcard,total,hosts} = net;
+  $('#family').textContent = (v6 ? 'IPv6' : 'IPv4') + ' network';
+  $('#network').textContent = network;
+  const rows = [
+    ['First address', start], [!v6 && +prefix < 31 ? 'Last address · broadcast' : 'Last address',end],
+    ...(v6 ? [] : [['First usable host',first],['Last usable host',last]]),
+    [v6 ? 'Prefix mask' : 'Subnet mask',mask],['Wildcard mask',wildcard],
+    ['Total addresses',total.toLocaleString('en-US')],
+    v6 ? ['Host bits',128-prefix] : ['Usable hosts',hosts.toLocaleString('en-US')]
+  ];
+  $('dl').replaceChildren(...rows.map(([label,value]) => {
+    const cell = document.createElement('div');
+    for (const [tag,text] of [['dt',label],['dd',value]]) {
+      const element = document.createElement(tag);
+      element.textContent = text;
+      cell.append(element);
+    }
+    return cell;
+  }));
+  $('#note').textContent = v6 ? 'IPv6 has no broadcast. The total includes all addresses. Usable hosts depend on reserved addresses and allocation policy.' :
+    prefix === '31' ? 'Both addresses are usable on a point-to-point link (RFC 3021).' :
+    prefix === '32' ? 'A /32 identifies a single host.' :
+    'Usable hosts exclude the network and broadcast addresses.';
+  $('#results').hidden = false;
+}
+input.oninput = render;
+document.querySelectorAll('.examples button').forEach(button => {
+  button.onclick = () => { input.value = button.textContent; render(); };
+});
+$('#copy').onclick = async event => {
+  const button = event.currentTarget;
+  try { await navigator.clipboard.writeText($('#network').textContent); button.textContent = 'Copied'; }
+  catch { button.textContent = 'Select CIDR to copy manually'; }
+};
+render();
+</script>
+</body>
+</html>
