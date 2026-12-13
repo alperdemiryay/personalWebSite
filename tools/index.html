@@ -92,6 +92,14 @@ textarea:focus{outline:2px solid var(--primary)}
 #diagnostics summary{cursor:pointer;color:var(--primary)}
 #diagnostics details p{margin:8px 0}
 @media(max-width:520px){#diagResults div{grid-template-columns:1fr;gap:4px}}
+#moreChecks{min-width:0;border:1px solid var(--line);border-radius:12px;margin:12px 0;padding:0 14px 14px}
+#moreChecks legend{color:var(--primary);font-weight:600;font-size:14px}
+#moreChecks select{background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px}
+#remoteOptions{margin-top:8px}
+#diagResults code{max-height:300px;overflow:auto}
+#diagResults summary{background:var(--tint);padding:8px;border-radius:7px;font-weight:600}
+#diagResults details{margin-top:10px}
+#diagResults code{line-height:1.65}
 </style>
 <script>
 const root = document.documentElement;
@@ -198,7 +206,7 @@ try { root.dataset.theme = localStorage.getItem('theme') || root.dataset.theme; 
 </article>
 <article id="diagnostics" hidden>
 <div class="row"><h2>Network diagnostics</h2><button id="diagExample">Load example</button></div>
-<p>Check public DNS, browser HTTPS and BGP announcements.</p>
+<p>DNS &amp; ECH · Reachability · Routing · Multi-location tests</p>
 <label for="hosts">Public domains or IP addresses · up to 5, one per line</label>
 <textarea id="hosts" placeholder="alperdemiryay.com" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
 <div class="checks">
@@ -206,6 +214,31 @@ try { root.dataset.theme = localStorage.getItem('theme') || root.dataset.theme; 
 <label><input type="checkbox" id="httpsCheck" checked> Browser HTTPS</label>
 <label><input type="checkbox" id="bgpCheck" checked> BGP &amp; ASN</label>
 </div>
+<fieldset id="moreChecks">
+<legend>Additional checks</legend>
+<div class="checks">
+<label><input type="checkbox" id="echCheck" checked>ECH &amp; TLS</label>
+<label><input type="checkbox" id="explore">DNS explorer</label>
+<label><input type="checkbox" id="compare">Compare resolvers</label>
+<label><input type="checkbox" id="routing">RPKI &amp; visibility</label>
+</div>
+<p>ECH and HTTP/3 reflect DNS advertisements. TLS negotiation is not verified. Resolver comparison also sends the domain to Cloudflare and Quad9.</p>
+<label><input type="checkbox" id="remote">Remote reachability &amp; path · Globalping</label>
+<div id="remoteOptions" hidden>
+<p>One authorized public target per run. The target and results may be visible to others. Each location uses one test per IP family. Stop ends local polling only.</p>
+<div class="checks">
+<label>Test <select id="method"><option value="ping">Ping</option><option value="traceroute">Traceroute</option><option value="mtr">MTR</option><option value="http">HTTP</option><option value="https">HTTPS</option></select></label>
+<label>Domain family <select id="familyChoice"><option value="4">IPv4</option><option value="6">IPv6</option><option value="both">Both</option></select></label>
+</div>
+<div class="checks" id="locations">
+<label><input type="checkbox" value="TR" checked>Türkiye</label>
+<label><input type="checkbox" value="DE">Germany</label>
+<label><input type="checkbox" value="NL">Netherlands</label>
+<label><input type="checkbox" value="US">USA</label>
+</div>
+<p id="cost"></p>
+</div>
+</fieldset>
 <p>Domains always require Google DNS. For IPs, DNS enables reverse lookup. RIPEstat receives public IPs for BGP. HTTPS sends a HEAD request from your browser. Do not enter confidential targets.</p>
 <label class="permit"><input type="checkbox" id="permit"> I am authorized to check these targets and share them with the selected services.</label>
 <div class="row summary"><p id="diagStatus" role="status">Ready</p><div><button id="diagClear">Clear</button> <button id="diagRun">Run checks</button></div></div>
@@ -345,6 +378,6 @@ window.addEventListener('hashchange',route);
 route();
 </script>
 <script type="module" src="./parser.js"></script>
-<script type="module" src="./diagnostics.mjs"></script>
+<script type="module" src="./diagnostics.mjs?v=2"></script>
 </body>
 </html>

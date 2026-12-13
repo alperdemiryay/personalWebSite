@@ -1,3 +1,5 @@
+import {quad9,capabilities} from './dns-details.mjs';
+import {measure} from './measurements.mjs';
 import {parseNetwork,format6,format4} from './subnet.mjs';
 
 const ranges = ('0.0.0.0/8 10.0.0.0/8 100.64.0.0/10 127.0.0.0/8 169.254.0.0/16 172.16.0.0/12 '+
@@ -29,7 +31,7 @@ export function target(value) {
 const $ = id=>document.getElementById(id);
 const hosts=$('hosts'), run=$('diagRun'), status=$('diagStatus');
 let controller, report=[];
-const controls=['hosts','dnsCheck','bgpCheck','httpsCheck','permit','diagExample','diagClear'];
+const controls=['moreChecks','hosts','dnsCheck','bgpCheck','httpsCheck','permit','diagExample','diagClear'];
 function busy(value) {
   controls.forEach(id=>$(id).disabled=value);
   run.textContent=value?'Stop':'Run checks';
@@ -58,14 +60,99 @@ async function dns(name,type,signal) {
   if (data.Status!==0 || data.TC) throw Error('DNS lookup incomplete');
   const values=[...new Set((data.Answer||[]).filter(a=>a.type===({A:1,AAAA:28,PTR:12})[type]).map(a=>a.data))];
   if (type!=='PTR') values.forEach(ipInfo);
-  return {values,label:values.join('\n')||'No records'};
+  const aliases=(data.Answer||[]).filter(a=>a.type===5).map(a=>a.name+' → '+a.data+' · TTL '+a.TTL);
+  if(aliases.length) return {values,label:[...aliases,...values].join('\n')};
+  return {values,label:(data.Answer||[]).filter(a=>a.type===({A:1,AAAA:28,PTR:12})[type]).map(a=>a.data+' · TTL '+a.TTL+' s').join('\n')||'No records'};
 }
-async function bgp(ip,signal) {
-  const r=await json('https://stat.ripe.net/data/network-info/data.json?resource='+encodeURIComponent(ip),signal);
-  if (r.status!=='ok') throw Error('RIPEstat unavailable');
-  return r.data.prefix ? r.data.prefix+' · '+(r.data.asns.map(n=>'AS'+n).join(', ')||'Unknown origin') :
-    'No announcement found';
+const codes={A:1,NS:2,CNAME:5,SOA:6,MX:15,TXT:16,AAAA:28,SVCB:64,HTTPS:65,CAA:257};
+const providers=['Google','Cloudflare','Quad9'];
+async function lookup(name,type,signal,provider='Google') {
+  let r;
+  if(provider==='Quad9') r=await quad9(name,codes[type],request,signal);
+  else {
+    const base=provider==='Google'?'https://dns.google/resolve':'https://cloudflare-dns.com/dns-query';
+    const url=base+'?name='+encodeURIComponent(name)+'&type='+codes[type]+'&do=1';
+    const response=await request(url,signal,{headers:{Accept:'application/dns-json'}});
+    if(!response.ok) throw Error('Resolver HTTP '+response.status);
+    r=await response.json();
+  }
+  if(r.TC || r.Status!==0 && r.Status!==3) throw Error('DNS status '+r.Status+(r.TC?' · truncated':''));
+  const records=(r.Answer||[]).filter(v=>v.type===codes[type]);
+  const desc=records.map(v=>v.data+' · TTL '+v.TTL+' s').join('\n');
+  return {records,label:r.Status===3?'NXDOMAIN':desc||'No records',ad:r.AD};
 }
+async function exploreDomain(name,line,signal) {
+  const find=(type,provider='Google')=>lookup(name,type,signal,provider);
+  const jobs=[];
+  if($('echCheck').checked||$('explore').checked) {
+    for(const type of ['HTTPS','SVCB']) jobs.push(()=>line(type+' RR',async()=>{
+      const r=await find(type);
+      return r.records.length?capabilities(r.records,true):r.label;
+    }));
+    jobs.push(()=>line('Legacy ESNI',async()=>{
+      const r=await lookup('_esni.'+name,'TXT',signal);
+      return r.records.length?'Legacy TXT present · not validated':r.label;
+    }));
+  }
+  if($('explore').checked) {
+    for(const type of ['CNAME','MX','NS','TXT','SOA','CAA']) jobs.push(()=>line(type,()=>find(type)));
+    jobs.push(()=>line('DNSSEC',async()=>{
+      const r=await find('A');
+      return r.ad?'A response validated by Google (AD)':'AD not set · validation not confirmed';
+    }));
+  }
+  if($('compare').checked) for(const provider of providers) jobs.push(()=>line(provider,async()=>{
+    const rows=await Promise.all(['A','AAAA','HTTPS'].map(async type=>{
+      try {
+        const r=await find(type,provider);
+        return type+': '+(type==='HTTPS'&&r.records.length?capabilities(r.records):r.label);
+      } catch(e) {return type+': unavailable · '+e.message;}
+    }));
+    return rows.join('\n');
+  }));
+  while(jobs.length&&!signal.aborted) await Promise.all(jobs.splice(0,3).map(fn=>fn()));
+}
+async function routingInfo(ip,signal) {
+  const base='https://stat.ripe.net/data/';
+  const query=async (path,value)=>{
+    const r=await json(base+path+'/data.json?resource='+encodeURIComponent(value),signal);
+    if(r.status!=='ok') throw Error('RIPEstat unavailable');
+    return r.data;
+  };
+  const {prefix,asns}=await query('network-info',ip);
+  if(!prefix) return 'No announcement found';
+  const lines=[ip,prefix+' · '+asns.map(n=>'AS'+n).join(', ')];
+  if(!$('routing').checked) return lines.join('\n');
+  const info=await query('routing-status',prefix).catch(()=>null);
+  const peers=info?.visibility?.[ip.includes(':')?'v6':'v4'];
+  lines.push(peers?.total_ris_peers?'RIS visibility: '+peers.ris_peers_seeing+' / '+peers.total_ris_peers+' peers':'RIS visibility unavailable');
+  for(const n of asns.slice(0,3)) {
+    if(signal.aborted) break;
+    const [org,validation]=await Promise.all([
+      query('as-overview','AS'+n).catch(()=>null),
+      json(base+'rpki-validation/data.json?resource=AS'+n+'&prefix='+encodeURIComponent(prefix),signal).catch(()=>null)
+    ]);
+    const holder=org?.holder||'Unknown organization';
+    lines.push('AS'+n+' · '+holder,'RPKI: '+(validation?.data?.status||'unavailable'));
+    const cdn=holder.match(/cloudflare|akamai|fastly|cloudfront|bunnycdn|edgecast/i);
+    if(cdn) lines.push('Possible CDN: '+cdn[0]+' (ASN hint only)');
+  }
+  if(asns.length>3) lines.push('Details limited to first three origins.');
+  return lines.join('\n');
+}
+const places=()=>Array.from(document.querySelectorAll('#locations input:checked'),e=>e.value);
+function versions(t) {
+  if(t.reverse) return [t.v6?6:4];
+  return $('familyChoice').value==='both'?[4,6]:[Number($('familyChoice').value)];
+}
+function configure() {
+  $('remoteOptions').hidden=!$('remote').checked;
+  $('cost').textContent='Up to '+places().length*versions({}).length+' tests · availability depends on probes. IP literals use their own family.';
+  reset();
+}
+$('moreChecks').onchange=configure;
+configure();
+
 async function https(t,signal) {
   const start=performance.now();
   const host=t.v6?'['+t.name+']':t.name;
@@ -80,12 +167,30 @@ async function check(t,signal) {
   title.textContent=t.name;
   card.append(title);
   $('diagResults').append(card);
+  const sections=new Map();
+  for(const heading of ['Overview','ECH & TLS','Remote reachability','Routing','DNS explorer','Resolver comparison']) {
+    const group=document.createElement('details');
+    group.open=true;
+    group.hidden=true;
+    const summary=document.createElement('summary');
+    summary.textContent=heading;
+    group.append(summary);
+    card.append(group);
+    sections.set(heading,group);
+  }
   async function line(label,fn) {
     const row=document.createElement('div'), key=document.createElement('strong'), val=document.createElement('code');
     key.textContent=label;
     val.textContent='Checking…';
     row.append(key,val);
-    card.append(row);
+    const heading=providers.includes(label)?'Resolver comparison':
+      label.startsWith('BGP')?'Routing':
+      ['HTTPS RR','SVCB RR','Legacy ESNI'].includes(label)?'ECH & TLS':
+      / v[46]$/.test(label)?'Remote reachability':
+      ['A','AAAA','PTR','HTTPS','Domain DNS'].includes(label)?'Overview':'DNS explorer';
+    const section=sections.get(heading);
+    section.hidden=false;
+    section.append(row);
     const item={check:label,value:''};
     entry.results.push(item);
     let answer;
@@ -109,10 +214,23 @@ async function check(t,signal) {
     tasks.push(line('PTR',()=>dns(t.reverse,'PTR',signal)));
   }
   if (!signal.aborted) {
+    if (!t.reverse) tasks.push(exploreDomain(t.name,line,signal));
+    else if ($('echCheck').checked||$('explore').checked||$('compare').checked)
+      tasks.push(line('Domain DNS',()=> 'Use a hostname for ECH and resolver comparison.'));
+    if ($('remote').checked) tasks.push((async()=>{
+      const method=$('method').value;
+      for (const version of versions(t)) {
+        if(signal.aborted) break;
+        await line(method.toUpperCase()+' v'+version,()=>{
+          if(!ips.some(ip=>ip.includes(':')===(version===6))) return 'Skipped · no confirmed public address';
+          return measure(request,signal,t,method,places(),version);
+        });
+      }
+    })());
     if ($('httpsCheck').checked) tasks.push(line('HTTPS',()=>ips.length?https(t,signal):'Skipped · public DNS not confirmed'));
-    if ($('bgpCheck').checked) {
+    if ($('bgpCheck').checked||$('routing').checked) {
       if (!ips.length) tasks.push(line('BGP',()=> 'Skipped · public DNS not confirmed'));
-      for (const ip of ips) tasks.push(line(ip.includes(':')?'BGP IPv6':'BGP IPv4',async()=>ip+'\n'+await bgp(ip,signal)));
+      for (const ip of ips) tasks.push(line(ip.includes(':')?'BGP IPv6':'BGP IPv4',()=>routingInfo(ip,signal)));
     }
   }
   await Promise.all(tasks);
@@ -129,7 +247,9 @@ run.onclick=async()=>{
       try {const t=target(s);return [t.name,t];}
       catch(e){throw Error('Entry '+(i+1)+': '+e.message);}
     })).values()];
-    if (!['dnsCheck','bgpCheck','httpsCheck'].some(id=>$(id).checked)) throw Error('Select a check.');
+    if ($('remote').checked && (targets.length!==1||!places().length)) throw Error('Remote checks need exactly one target and at least one location.');
+    if (targets.every(t=>t.reverse) && !['dnsCheck','bgpCheck','routing','httpsCheck','remote'].some(id=>$(id).checked)) throw Error('Domain checks require a hostname.');
+    if (!['dnsCheck','bgpCheck','httpsCheck','routing','echCheck','compare','explore','remote'].some(id=>$(id).checked)) throw Error('Select a check.');
     if (!$('permit').checked) throw Error('Confirm authorization before starting.');
   } catch(e) { status.textContent=e.message; return; }
   report=[];
