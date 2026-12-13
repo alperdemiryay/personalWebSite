@@ -101,15 +101,16 @@ textarea:focus{outline:2px solid var(--primary)}
 #diagResults details{margin-top:10px}
 #diagResults code{line-height:1.65}
 #diagResults strong small{display:block;font:11px/1.45 system-ui;color:var(--muted);padding-right:6px;margin-top:4px}
-#inventory{overflow-wrap:anywhere}
-#inventory .row,#invMessage{margin-top:14px}
-#invRun{background:var(--primary);color:var(--bg);font-weight:600}
-#inventory select{background:var(--surface);color:inherit;font:inherit;border:1px solid var(--line);border-radius:8px;padding:8px}
-#invQuery{flex:1;min-width:min(180px,100%);padding:9px;font-size:15px}
-#invList details{border-bottom:1px solid var(--line);padding:12px 0}
-#invList summary{cursor:pointer;font-size:14px}
-#invList code{display:block;white-space:pre-line;margin-top:4px;color:var(--muted)}
-#invList p{margin:7px 0}
+#scope{overflow-wrap:anywhere}
+#scope .row,#scopeMessage,#scope .summary{margin-top:14px}
+#scopeRun{background:var(--primary);color:var(--bg);font-weight:600}
+#scope select{background:var(--surface);color:inherit;font:inherit;border:1px solid var(--line);border-radius:8px;padding:7px}
+#scope input{width:auto;accent-color:var(--primary)}
+#scopeList section{border-bottom:1px solid var(--line);padding:15px 0}
+#scopeList p{white-space:pre-line;margin:6px 0}
+#scopeList b[data-alert=true],#scopeMessage{color:var(--error)}
+#scopeList label{margin:0}
+#scopeSource{height:138px}
 </style>
 <script>
 const root = document.documentElement;
@@ -124,7 +125,7 @@ try { root.dataset.theme = localStorage.getItem('theme') || root.dataset.theme; 
 </div></header>
 <main>
 <aside><h1>Tools</h1>
-<nav aria-label="Tools"><a href="#subnet" aria-current="page">Subnet calculator</a><a href="#aggregate">CIDR aggregator</a><a href="#parser">Regex &amp; TextFSM</a><a href="#diagnostics">Network diagnostics</a><a href="#inventory">Domain inventory</a></nav>
+<nav aria-label="Tools"><a href="#subnet" aria-current="page">Subnet calculator</a><a href="#aggregate">CIDR aggregator</a><a href="#parser">Regex &amp; TextFSM</a><a href="#diagnostics">Network diagnostics</a><a href="#scope">Scope validator</a></nav>
 </aside>
 <article id="subnet">
 <h2>Subnet calculator</h2>
@@ -263,23 +264,22 @@ try { root.dataset.theme = localStorage.getItem('theme') || root.dataset.theme; 
 <p>Checked is the query completion time. DNS TTL is not a modification date. RIS updates reflect collector observations for the exact prefix during the displayed window. DNS shows public A and AAAA records or PTR for IPs. Your device may resolve a different address. BGP shows the announced prefix and origin AS for the first public IP per family, not your local routing table.</p>
 <p>HTTPS checks the root URL without cookies or following redirects. Time includes connection setup and browser overhead. Cross-origin sites without CORS permission can appear inconclusive even when online. IP checks may fail certificate validation.</p></details>
 </article>
-<article id="inventory" hidden>
-<h2>Domain inventory</h2>
-<p>Find subdomains and IPs in your own DNS export. Records stay in this tab. No live DNS queries.</p>
-<label for="invZone">Domain</label>
-<input id="invZone" placeholder="example.com" spellcheck="false" autocapitalize="off">
-<label for="invSource">DNS records</label>
-<p>Paste a BIND zone, Cloudflare JSON, CSV (name,type,content) or one hostname and IP per line. Use trailing dots for absolute BIND names.</p>
-<textarea id="invSource" placeholder="www.example.com. 300 IN A 192.0.2.10" spellcheck="false"></textarea>
-<div class="row"><button id="invRun">Build inventory</button><button id="invLoad">Import file</button><input hidden id="invFile" type="file"><button id="invSample">Try example</button><button id="invClear">Clear</button></div>
-<p id="invMessage" role="status"></p>
-<section id="invResults" hidden>
-<div class="summary"><strong id="invStats"></strong><p>Only imported records are shown. Proxied IPs may differ from public answers. Expand a name for record details.</p></div>
-<div class="row"><input type="search" id="invQuery" aria-label="Search inventory" placeholder="Name, alias or IP"><select id="invView" aria-label="Filter records"><option>All names</option><option>Shared IPs</option><option>Without IP</option><option>Aliases</option><option>Wildcards</option><option>IPv6</option></select></div>
-<div class="row"><span id="invCount"></span><button id="invCSV">Export CSV</button><button id="invJSON">Export JSON</button></div>
-<div id="invList"></div>
-<div class="row"><button id="invPrev">Previous</button><button id="invNext">Next</button></div>
-</section></article>
+<article id="scope" hidden>
+<h2>Domain Scope Validator</h2>
+<p>Compare the expected policy with what you observe on this test network. Only the exact hostnames you enter are checked.</p>
+<label for="scopeSource">Hostname, expected policy, optional observation</label>
+<p>One per line · Allow or Block · Up to 50 public names. Paste CSV or separate fields with spaces.</p>
+<textarea id="scopeSource" spellcheck="false" autocapitalize="off" placeholder="www.example.com Allow&#10;video.example.com Block"></textarea>
+<div class="row"><button id="scopeReview">Review offline</button><button id="scopeExample">Try offline example</button><button id="scopeClear">Clear</button></div>
+<label><input type="checkbox" id="scopePermit"> I’m authorized to test these hosts and share their names with Google Public DNS.</label>
+<p>Network checks request A and AAAA records from Google, then send an HTTPS HEAD from this browser for publicly resolved hosts. Google answers may differ from local DNS. Browser DNS settings, VPNs and proxies affect the path.</p>
+<div class="row"><button id="scopeRun" disabled>Run network checks</button></div>
+<p id="scopeMessage" role="alert"></p>
+<div id="scopeReport" hidden>
+<div class="summary"><strong id="scopeStats" role="status"></strong><p>Confirm each observation using the actual page or independent network evidence. A response can be a block page. A failed request can be caused by CORS, TLS or a timeout. Leave uncertain cases as Unknown.</p></div>
+<div class="row"><select id="scopeFilter" aria-label="Filter results"><option>All results</option><option>Overblocking</option><option>Underblocking</option><option>Unknown</option><option>Pass</option></select><button id="scopeCSV">Export CSV</button><button id="scopeJSON">Export JSON</button></div>
+<div id="scopeList"></div></div>
+</article>
 </main>
 <script type="module">
 import {calculate} from './subnet.mjs';
@@ -396,7 +396,8 @@ $('#download').onclick = () => {
   setTimeout(() => URL.revokeObjectURL(link.href),1000);
 };
 function route() {
-  const active = ['#aggregate','#parser','#diagnostics','#inventory'].includes(location.hash) ? location.hash : '#subnet';
+  if(location.hash==="#inventory") history.replaceState(null,"","#scope");
+  const active = ['#aggregate','#parser','#diagnostics','#scope'].includes(location.hash) ? location.hash : '#subnet';
   for (const link of document.querySelectorAll('nav a')) {
     $(link.hash).hidden = link.hash !== active;
     if (link.hash === active) link.setAttribute('aria-current','page');
@@ -409,6 +410,6 @@ window.addEventListener('hashchange',route);
 route();
 </script>
 <script type="module" src="./parser.js"></script>
-<script type="module" src="./diagnostics.mjs?v=3"></script>
-<script type="module" src="./inventory.mjs"></script></body>
+<script type="module" src="./diagnostics.mjs?v=4"></script>
+<script type="module" src="./scope.mjs"></script></body>
 </html>
