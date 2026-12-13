@@ -111,6 +111,14 @@ textarea:focus{outline:2px solid var(--primary)}
 #scopeList b[data-alert=true],#scopeMessage{color:var(--error)}
 #scopeList label{margin:0}
 #scopeSource{height:138px}
+#tls{overflow-wrap:anywhere}
+#tls .row,#tls details,#tlsStatus,#tls .summary{margin-top:16px}
+#tls input[type=file]{font:14px system-ui;padding:10px}
+#tls summary{font-weight:600;color:var(--primary);cursor:pointer}
+#tlsRun{background:var(--primary);color:var(--bg);font-weight:600}
+#tls .bad{color:var(--error)}
+#tls dd{font-size:14px}
+#tls dl div:last-child{grid-column:1/-1}
 </style>
 <script>
 const root = document.documentElement;
@@ -125,7 +133,7 @@ try { root.dataset.theme = localStorage.getItem('theme') || root.dataset.theme; 
 </div></header>
 <main>
 <aside><h1>Tools</h1>
-<nav aria-label="Tools"><a href="#subnet" aria-current="page">Subnet calculator</a><a href="#aggregate">CIDR aggregator</a><a href="#parser">Regex &amp; TextFSM</a><a href="#diagnostics">Network diagnostics</a><a href="#scope">Scope validator</a></nav>
+<nav aria-label="Tools"><a href="#subnet" aria-current="page">Subnet calculator</a><a href="#aggregate">CIDR aggregator</a><a href="#parser">Regex &amp; TextFSM</a><a href="#diagnostics">Network diagnostics</a><a href="#scope">Scope validator</a><a href="#tls">TLS inspector</a></nav>
 </aside>
 <article id="subnet">
 <h2>Subnet calculator</h2>
@@ -280,6 +288,31 @@ try { root.dataset.theme = localStorage.getItem('theme') || root.dataset.theme; 
 <div class="row"><select id="scopeFilter" aria-label="Filter results"><option>All results</option><option>Overblocking</option><option>Underblocking</option><option>Unknown</option><option>Pass</option></select><button id="scopeCSV">Export CSV</button><button id="scopeJSON">Export JSON</button></div>
 <div id="scopeList"></div></div>
 </article>
+<article id="tls" hidden>
+<h2>TLS Certificate Inspector</h2>
+<p>Check the hostname, validity dates and certificate path for a TLS server.</p>
+<form id="tlsForm">
+<label for="tlsHost">Domain</label>
+<input required maxlength="254" id="tlsHost" placeholder="alperdemiryay.com" spellcheck="false" autocapitalize="off">
+<p>Live lookup sends this public hostname to SSL.sh on port 443. Results may be cached for five minutes.</p>
+<label for="tlsRoots">Root CA certificates · optional</label>
+<input id="tlsRoots" type="file" multiple accept=".crt,.cer,.pem,.der">
+<p>Use one or more self-signed CA certificates in PEM or DER. Selecting files replaces the default Mozilla trust bundle. Never include private keys.</p>
+<details id="tlsLocal"><summary>Use a local server chain</summary>
+<p>Choose a leaf-first PEM chain or single DER certificate to skip the external hostname lookup. Enter the expected DNS name above.</p>
+<label for="tlsFile">Server certificate or chain</label>
+<input type="file" id="tlsFile" accept=".crt,.cer,.pem,.der">
+</details>
+<div class="row"><button id="tlsRun">Inspect &amp; validate</button><button type="reset">Clear</button></div>
+</form>
+<p id="tlsStatus" role="status"></p>
+<p>Files stay in your browser. The validation engine and CA bundle download on first use. Revocation (OCSP/CRL) and browser-specific policies are not checked.</p>
+<section id="tlsReport" hidden>
+<div class="summary"><strong id="tlsResult"></strong><p id="tlsInfo"></p></div>
+<div id="tlsList"></div>
+<div class="row"><button id="tlsSave">Download chain</button><button id="tlsJSON">Export JSON</button></div>
+</section>
+</article>
 </main>
 <script type="module">
 import {calculate} from './subnet.mjs';
@@ -397,7 +430,7 @@ $('#download').onclick = () => {
 };
 function route() {
   if(location.hash==="#inventory") history.replaceState(null,"","#scope");
-  const active = ['#aggregate','#parser','#diagnostics','#scope'].includes(location.hash) ? location.hash : '#subnet';
+  const active = ['#aggregate','#parser','#diagnostics','#scope','#tls'].includes(location.hash) ? location.hash : '#subnet';
   for (const link of document.querySelectorAll('nav a')) {
     $(link.hash).hidden = link.hash !== active;
     if (link.hash === active) link.setAttribute('aria-current','page');
@@ -411,5 +444,5 @@ route();
 </script>
 <script type="module" src="./parser.js"></script>
 <script type="module" src="./diagnostics.mjs?v=4"></script>
-<script type="module" src="./scope.mjs"></script></body>
+<script type="module" src="./scope.mjs"></script><script type="module" src="./tls.mjs"></script></body>
 </html>
