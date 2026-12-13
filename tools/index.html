@@ -42,6 +42,19 @@ dd{overflow-wrap:anywhere;margin-top:3px}
 #error{color:var(--error)}
 @media(max-width:760px){main{display:block;margin-top:18px}nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}h1{font-size:22px;margin-bottom:8px}nav a{padding:6px 10px}.bar,main{padding-inline:12px}}
 @media(max-width:540px){dl{grid-template-columns:1fr}.bar{gap:7px}.bar a{font-size:14px}}
+nav a+a{margin-top:4px}
+.modes{display:flex;gap:6px;margin:20px 0 8px}
+[aria-pressed=true],#download:enabled{background:var(--primary);color:var(--bg);font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+.panes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:20px 0 14px}
+.panes label{margin:0}
+textarea{display:block;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px;width:100%;height:220px;resize:vertical;margin-top:8px;font:15px/1.7 monospace}
+textarea:focus{outline:2px solid var(--primary)}
+#output{color:var(--primary)}
+#stats{font-size:15px;font-weight:600;overflow-wrap:anywhere}
+#notice{white-space:pre-line;margin-top:10px;max-height:140px;overflow:auto;color:var(--error)}
+.actions{margin-top:16px}
+@media(max-width:640px){.panes{grid-template-columns:minmax(0,1fr)}textarea{height:164px;font-size:16px}.modes button{font-size:13px}nav a+a{margin:0}}
 </style>
 <script>
 const root = document.documentElement;
@@ -56,7 +69,7 @@ try { root.dataset.theme = localStorage.getItem('theme') || root.dataset.theme; 
 </div></header>
 <main>
 <aside><h1>Tools</h1>
-<nav aria-label="Tools"><a href="#subnet" aria-current="page">Subnet calculator</a></nav>
+<nav aria-label="Tools"><a href="#subnet" aria-current="page">Subnet calculator</a><a href="#aggregate">CIDR aggregator</a></nav>
 </aside>
 <article id="subnet">
 <h2>Subnet calculator</h2>
@@ -77,6 +90,34 @@ try { root.dataset.theme = localStorage.getItem('theme') || root.dataset.theme; 
 </section>
 </div>
 <noscript>Enable JavaScript to calculate a subnet.</noscript>
+</article>
+<article id="aggregate" hidden>
+<h2>CIDR aggregator</h2>
+<p>Paste one IPv4 or IPv6 address or network per line. Processing stays in your browser.</p>
+<div class="modes" role="group" aria-label="Aggregation mode">
+<button aria-pressed="true" id="cover">Covering CIDRs</button>
+<button aria-pressed="false" id="exact">Exact only</button>
+</div>
+<p id="hint"></p>
+<div class="panes">
+<div>
+<div class="row"><label for="source">Input</label><button id="clear">Clear</button></div>
+<textarea id="source" spellcheck="false" wrap="off" placeholder="Paste addresses or CIDRs">192.168.1.0/31
+192.168.1.2
+192.168.1.3
+192.168.2.1
+192.168.2.2</textarea>
+</div>
+<div>
+<div class="row"><label for="output">CIDR output</label><button id="copyAll" disabled>Copy all</button></div>
+<textarea id="output" readonly wrap="off" aria-label="CIDR output"></textarea>
+</div>
+</div>
+<div aria-live="polite">
+<div class="summary" id="stats"></div>
+<p id="notice"></p>
+</div>
+<div class="row actions"><button id="example">Load example</button><button id="download" disabled>Download .txt ↓</button></div>
 </article>
 </main>
 <script type="module">
@@ -136,6 +177,75 @@ $('#copy').onclick = async event => {
   catch { button.textContent = 'Select CIDR to copy manually'; }
 };
 render();
+const source = $('#source'), output = $('#output');
+const example = source.value;
+let expand = true, worker, timer;
+function refresh() {
+  clearTimeout(timer);
+  worker?.terminate();
+  output.value = '';
+  $('#notice').textContent = '';
+  $('#copyAll').textContent = 'Copy all';
+  $('#copyAll').disabled = $('#download').disabled = true;
+  $('#cover').setAttribute('aria-pressed', String(expand));
+  $('#exact').setAttribute('aria-pressed', String(!expand));
+  $('#hint').textContent = expand ?
+    'Consecutive addresses can expand to one CIDR up to twice the group size. Larger expansions use exact blocks.' :
+    'Return the fewest CIDRs covering only the supplied addresses. No extra addresses.';
+  const stats = $('#stats');
+  stats.textContent = 'Enter addresses to start.';
+  if (!source.value.trim()) return;
+  stats.textContent = 'Calculating…';
+  const fail = () => { stats.textContent = 'Calculation failed. Reload and try again.'; };
+  timer = setTimeout(() => {
+    try { worker = new Worker('./aggregate.mjs',{type:'module'}); }
+    catch { fail(); return; }
+    worker.onerror = fail;
+    worker.onmessage = ({data}) => {
+      const {errors,blocks,count,unique,extra} = data;
+      if (errors) {
+        stats.textContent = errors.length + ' invalid lines. Correct them to generate output.';
+        $('#notice').textContent = errors.slice(0,10).join('\n') + (errors.length>10?'\nFirst 10 errors shown.':'');
+        return;
+      }
+      output.value = blocks.join('\n');
+      const num = n => n.toLocaleString('en-US');
+      stats.textContent = num(count) + ' entries  →  ' + num(blocks.length) + ' CIDRs  ·  ' +
+        num(unique) + ' unique addresses  ·  ' + num(extra) + ' extra';
+      if (extra) $('#notice').textContent = 'Includes addresses outside your input. Select Exact only to exclude them.';
+      $('#copyAll').disabled = $('#download').disabled = false;
+    };
+    worker.postMessage({text:source.value,expand});
+  },180);
+}
+source.oninput = refresh;
+$('#cover').onclick = () => { expand = true; refresh(); };
+$('#exact').onclick = () => { expand = false; refresh(); };
+$('#clear').onclick = () => { source.value = ''; refresh(); source.focus(); };
+$('#example').onclick = () => { source.value = example; refresh(); };
+$('#copyAll').onclick = async () => {
+  try { await navigator.clipboard.writeText(output.value); $('#copyAll').textContent = 'Copied'; }
+  catch { output.select(); $('#copyAll').textContent = 'Copy manually'; }
+};
+$('#download').onclick = () => {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([output.value+'\n'],{type:'text/plain'}));
+  link.download = 'aggregated-cidrs.txt';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href),1000);
+};
+function route() {
+  const active = location.hash === '#aggregate' ? '#aggregate' : '#subnet';
+  for (const link of document.querySelectorAll('nav a')) {
+    $(link.hash).hidden = link.hash !== active;
+    if (link.hash === active) link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+  }
+  if (active === '#aggregate' && !$('#stats').textContent) refresh();
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);
+route();
 </script>
 </body>
 </html>
