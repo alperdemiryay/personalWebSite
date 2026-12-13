@@ -100,6 +100,7 @@ textarea:focus{outline:2px solid var(--primary)}
 #diagResults summary{background:var(--tint);padding:8px;border-radius:7px;font-weight:600}
 #diagResults details{margin-top:10px}
 #diagResults code{line-height:1.65}
+#diagResults strong small{display:block;font:11px/1.45 system-ui;color:var(--muted);padding-right:6px;margin-top:4px}
 </style>
 <script>
 const root = document.documentElement;
@@ -220,9 +221,13 @@ try { root.dataset.theme = localStorage.getItem('theme') || root.dataset.theme; 
 <label><input type="checkbox" id="echCheck" checked>ECH &amp; TLS</label>
 <label><input type="checkbox" id="explore">DNS explorer</label>
 <label><input type="checkbox" id="compare">Compare resolvers</label>
-<label><input type="checkbox" id="routing">RPKI &amp; visibility</label>
+<label><input type="checkbox" id="routing">RPKI, visibility &amp; history</label>
 </div>
-<p>ECH and HTTP/3 reflect DNS advertisements. TLS negotiation is not verified. Resolver comparison also sends the domain to Cloudflare and Quad9.</p>
+<p>ECH and HTTP/3 reflect DNS advertisements. TLS negotiation is not verified. </p>
+<div id="turkcellOptions" hidden>
+<label>Turkcell DNS <select id="turkcell"><option>213.74.0.1</option><option>213.74.1.1</option></select></label>
+<p>Comparison sends domains to Cloudflare and Globalping for Superonline DNS via AS34984 in Türkiye. Three tests per domain. Measurements may be public. Probe locations may differ.</p>
+</div>
 <label><input type="checkbox" id="remote">Remote reachability &amp; path · Globalping</label>
 <div id="remoteOptions" hidden>
 <p>One authorized public target per run. The target and results may be visible to others. Each location uses one test per IP family. Stop ends local polling only.</p>
@@ -246,7 +251,7 @@ try { root.dataset.theme = localStorage.getItem('theme') || root.dataset.theme; 
 <div class="row"><p>Sources · <a href="https://dns.google/" rel="noreferrer">Google Public DNS</a> / <a href="https://stat.ripe.net/" rel="noreferrer">RIPEstat</a></p>
 <div><button disabled id="diagCSV">CSV ↓</button> <button disabled id="diagJSON">JSON ↓</button></div></div>
 <details><summary>How to read the results</summary>
-<p>DNS shows public A and AAAA records or PTR for IPs. Your device may resolve a different address. BGP shows the announced prefix and origin AS for the first public IP per family, not your local routing table.</p>
+<p>Checked is the query completion time. DNS TTL is not a modification date. RIS updates reflect collector observations for the exact prefix during the displayed window. DNS shows public A and AAAA records or PTR for IPs. Your device may resolve a different address. BGP shows the announced prefix and origin AS for the first public IP per family, not your local routing table.</p>
 <p>HTTPS checks the root URL without cookies or following redirects. Time includes connection setup and browser overhead. Cross-origin sites without CORS permission can appear inconclusive even when online. IP checks may fail certificate validation.</p></details>
 </article>
 </main>
@@ -378,6 +383,6 @@ window.addEventListener('hashchange',route);
 route();
 </script>
 <script type="module" src="./parser.js"></script>
-<script type="module" src="./diagnostics.mjs?v=2"></script>
+<script type="module" src="./diagnostics.mjs?v=3"></script>
 </body>
 </html>

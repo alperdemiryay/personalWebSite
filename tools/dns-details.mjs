@@ -1,5 +1,3 @@
-import {format6} from './subnet.mjs';
-
 class Reader {
   constructor(bytes) { this.bytes=bytes; this.offset=0; }
   get left() { return this.bytes.length-this.offset; }
@@ -42,56 +40,6 @@ export function decodeECH(raw) {
       'Public key: '+base64(key.bytes),'Extensions: '+ext.left+' bytes'].join('\n'));
   }
   return out.join('\n\n');
-}
-
-// Read only A, AAAA and HTTPS from a Quad9 wire-format answer.
-function skipName(r) {
-  while(r.left) {
-    const len=r.byte();
-    if(len===0) return;
-    if((len&192)===192) { r.byte(); return; }
-    if(len>63) throw Error('Invalid label');
-    r.take(len);
-  }
-  throw Error('Missing DNS name');
-}
-export async function quad9(name,type,request,signal) {
-  const parts=name.split('.').flatMap(s=>[s.length,...new TextEncoder().encode(s)]);
-  const query=base64([0,0,1,0,0,1,0,0,0,0,0,0,...parts,0,0,type,0,1])
-    .replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
-  const response=await request('https://dns.quad9.net/dns-query?dns='+query,signal,
-    {headers:{Accept:'application/dns-message'}});
-  if(!response.ok) throw Error('Quad9 HTTP '+response.status);
-  const r=new Reader(new Uint8Array(await response.arrayBuffer()));
-  r.word();
-  const flags=r.word(), questions=r.word(), count=r.word(), Answer=[];
-  if(!(flags&32768)||flags&512||questions!==1) throw Error('Incomplete DNS reply');
-  r.take(4);skipName(r);r.take(4);
-  for(let i=0;i<count;i++) {
-    skipName(r);
-    const kind=r.word();r.word();
-    const TTL=r.word()*65536+r.word(), value=r.vector();
-    if(kind!==type) continue;
-    let data='';
-    if(kind===1) data=value.take(4).join('.');
-    if(kind===28) data=format6(value.take(16).reduce((n,b)=>(n<<8n)+BigInt(b),0n));
-    if(kind===65) {
-      const priority=value.word();
-      skipName(value);
-      data=String(priority);
-      while(value.left) {
-        const key=value.word(), param=value.vector();
-        if(key===1) {
-          const protocols=[];
-          while(param.left) protocols.push(param.string());
-          data+=' alpn='+protocols.join(',');
-        }
-        if(key===5) data+=' ech='+base64(param.bytes);
-      }
-    }
-    Answer.push({data,type,TTL});
-  }
-  return {Status:flags&15,Answer,AD:Boolean(flags&32)};
 }
 
 export function capabilities(records,detail=false) {

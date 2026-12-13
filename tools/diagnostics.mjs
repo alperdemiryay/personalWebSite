@@ -1,5 +1,5 @@
-import {quad9,capabilities} from './dns-details.mjs';
-import {measure} from './measurements.mjs';
+import {capabilities} from './dns-details.mjs?v=3';
+import {measure,superonline} from './measurements.mjs?v=3';
 import {parseNetwork,format6,format4} from './subnet.mjs';
 
 const ranges = ('0.0.0.0/8 10.0.0.0/8 100.64.0.0/10 127.0.0.0/8 169.254.0.0/16 172.16.0.0/12 '+
@@ -65,11 +65,11 @@ async function dns(name,type,signal) {
   return {values,label:(data.Answer||[]).filter(a=>a.type===({A:1,AAAA:28,PTR:12})[type]).map(a=>a.data+' · TTL '+a.TTL+' s').join('\n')||'No records'};
 }
 const codes={A:1,NS:2,CNAME:5,SOA:6,MX:15,TXT:16,AAAA:28,SVCB:64,HTTPS:65,CAA:257};
-const providers=['Google','Cloudflare','Quad9'];
+const providers=['Google','Cloudflare','Turkcell'];
 async function lookup(name,type,signal,provider='Google') {
+  if(provider==='Turkcell') return superonline(request,signal,name,type,$('turkcell').value);
   let r;
-  if(provider==='Quad9') r=await quad9(name,codes[type],request,signal);
-  else {
+  {
     const base=provider==='Google'?'https://dns.google/resolve':'https://cloudflare-dns.com/dns-query';
     const url=base+'?name='+encodeURIComponent(name)+'&type='+codes[type]+'&do=1';
     const response=await request(url,signal,{headers:{Accept:'application/dns-json'}});
@@ -108,6 +108,7 @@ async function exploreDomain(name,line,signal) {
         return type+': '+(type==='HTTPS'&&r.records.length?capabilities(r.records):r.label);
       } catch(e) {return type+': unavailable · '+e.message;}
     }));
+    if(provider==='Turkcell') rows.unshift('Superonline · '+$('turkcell').value+' via Globalping AS34984');
     return rows.join('\n');
   }));
   while(jobs.length&&!signal.aborted) await Promise.all(jobs.splice(0,3).map(fn=>fn()));
@@ -123,7 +124,21 @@ async function routingInfo(ip,signal) {
   if(!prefix) return 'No announcement found';
   const lines=[ip,prefix+' · '+asns.map(n=>'AS'+n).join(', ')];
   if(!$('routing').checked) return lines.join('\n');
-  const info=await query('routing-status',prefix).catch(()=>null);
+  const [info,history]=await Promise.all([
+    query('routing-status',prefix).catch(()=>null),
+    query('bgp-updates',prefix).catch(()=>null)
+  ]);
+  const utc=s=>s?s.replace('T',' ').replace(/Z$/,'')+' UTC':'unavailable';
+  for(const [key,label] of [['first_seen','First seen'],['last_seen','Last seen']]) {
+    const event=info?.[key];
+    if(event?.time) lines.push('RIS '+label+': '+utc(event.time)+(event.prefix&&event.prefix!==prefix?' · '+event.prefix:''));
+  }
+  if(Array.isArray(history?.updates)) {
+    const last=history.updates.findLast(u=>u.attrs?.target_prefix===prefix);
+    lines.push('RIS window: '+utc(history.query_starttime)+' – '+utc(history.query_endtime));
+    if(last) lines.push('Last observed update: '+utc(last.timestamp)+' · '+({A:'announcement',W:'withdrawal'}[last.type]||last.type));
+    else lines.push('No exact-prefix update observed in this window.');
+  } else lines.push('RIS update history unavailable.');
   const peers=info?.visibility?.[ip.includes(':')?'v6':'v4'];
   lines.push(peers?.total_ris_peers?'RIS visibility: '+peers.ris_peers_seeing+' / '+peers.total_ris_peers+' peers':'RIS visibility unavailable');
   for(const n of asns.slice(0,3)) {
@@ -146,6 +161,7 @@ function versions(t) {
   return $('familyChoice').value==='both'?[4,6]:[Number($('familyChoice').value)];
 }
 function configure() {
+  $('turkcellOptions').hidden=!$('compare').checked;
   $('remoteOptions').hidden=!$('remote').checked;
   $('cost').textContent='Up to '+places().length*versions({}).length+' tests · availability depends on probes. IP literals use their own family.';
   reset();
@@ -201,7 +217,11 @@ async function check(t,signal) {
       item.value=signal.aborted?'Stopped':err.name==='TimeoutError'?'Timeout · inconclusive':
         err instanceof TypeError?'Inconclusive · CORS, TLS or network':err.message;
     }
+    item.checkedAt=new Date().toISOString();
     val.textContent=item.value;
+    const stamp=document.createElement('small');
+    stamp.textContent='Checked '+item.checkedAt.slice(0,19).replace('T',' ')+' UTC';
+    key.append(stamp);
     return answer;
   }
   const tasks=[];
@@ -270,9 +290,9 @@ for (const id of ['dnsCheck','httpsCheck','bgpCheck']) $(id).onchange=reset;
 $('diagClear').onclick=()=>{hosts.value='';reset();};
 $('diagExample').onclick=()=>{hosts.value='alperdemiryay.com';reset();};
 function download(csv) {
-  const rows=report.flatMap(r=>r.results.map(v=>[r.target,v.check,v.value]));
+  const rows=report.flatMap(r=>r.results.map(v=>[r.target,v.check,v.value,v.checkedAt]));
   const quote=s=>'"'+(/^\s*[=+@-]/.test(s)?"'":'')+s.replaceAll('"','""')+'"';
-  const text=csv?['Target,Check,Result',...rows.map(r=>r.map(quote).join(','))].join('\r\n'):JSON.stringify(report,null,2);
+  const text=csv?['Target,Check,Result,CheckedAtUTC',...rows.map(r=>r.map(quote).join(','))].join('\r\n'):JSON.stringify(report,null,2);
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([text],{type:csv?'text/csv':'application/json'}));
   a.download='network-diagnostics.'+(csv?'csv':'json');
