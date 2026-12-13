@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guitar Key Finder &amp; Chord Diagrams | Alper Demiryay</title>
+<meta name="description" content="Find possible keys from melody notes. Explore major and natural minor scales, guitar chord diagrams, triads and seventh chords with audio.">
+<link rel="canonical" href="https://alperdemiryay.com/tools/guitar-harmony-explorer/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Alper Demiryay">
+<meta property="og:title" content="Guitar Key Finder &amp; Chord Diagrams | Alper Demiryay">
+<meta property="og:description" content="Find possible keys from melody notes. Explore major and natural minor scales, guitar chord diagrams, triads and seventh chords with audio.">
+<meta property="og:url" content="https://alperdemiryay.com/tools/guitar-harmony-explorer/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/tools/tools.css">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "url": "https://alperdemiryay.com/tools/guitar-harmony-explorer/",
+  "@type": "WebApplication",
+  "name": "Guitar Key Finder & Chord Diagrams",
+  "description": "Find possible keys from melody notes. Explore major and natural minor scales, guitar chord diagrams, triads and seventh chords with audio.",
+  "operatingSystem": "Any",
+  "applicationCategory": "MusicApplication",
+  "author": {
+    "@type": "Person",
+    "name": "Alper Demiryay",
+    "url": "https://alperdemiryay.com/"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}</script>
+<script>
+const root = document.documentElement;
+root.dataset.theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+try { root.dataset.theme = localStorage.getItem('theme') || root.dataset.theme; } catch {}
+</script>
+</head>
+<body>
+<header><div class="bar">
+<a class="brand" href="/">alper<strong>demiryay</strong>.com</a>
+<a href="/tools/">All tools</a><button id="theme" aria-label="Toggle color theme">◐</button>
+</div></header>
+<main>
+<aside><a class="heading" href="/tools/">Tools</a>
+<nav aria-label="Tools"><a href="/tools/subnet-calculator/">Subnet calculator</a><a href="/tools/cidr-aggregator/">CIDR aggregator</a><a href="/tools/regex-textfsm-parser/">Regex &amp; TextFSM</a><a href="/tools/network-diagnostics/">Network diagnostics</a><a href="/tools/domain-scope-validator/">Scope validator</a><a href="/tools/tls-certificate-inspector/">TLS inspector</a><a href="/tools/running-pace-calculator/">Running pace</a><a href="/tools/guitar-harmony-explorer/" aria-current="page">Guitar harmony</a></nav>
+</aside>
+<article id="guitar">
+<h1>Guitar Key Finder &amp; Chord Diagrams</h1>
+<p>Enter notes from a melody to explore possible keys and guitar chords. Try letter names or fixed Do, including sharps and flats.</p>
+<label for="melody">Melody notes</label><input id="melody" spellcheck="false" autocomplete="off" placeholder="C D E F G A B C">
+<div class="examples" id="songs"><button>C D E F G A B C</button><button>A B C D E F G A</button><button>Sol La Si Do Re Mi Fa# Sol</button><button id="songClear">Clear</button></div>
+<p id="noteHint" aria-live="polite"></p>
+<div id="songReport" hidden>
+<div class="summary"><strong id="keyTitle"></strong><p id="scaleNotes"></p><p id="keyInfo"></p></div>
+<div class="row"><div><label for="keyChoice">Possible keys</label><select id="keyChoice"></select></div>
+<div><label for="chordKind">Harmony</label><select id="chordKind"><option>Triads</option><option>Sevenths</option></select></div></div>
+<label for="toneChoice">Show chords containing</label><select id="toneChoice"></select>
+<p id="progression" style="margin:14px 0"></p>
+<p>Standard tuning · Low E to high E, left to right. X means mute, 0 means open. Numbers show frets. Strum plays the displayed shape.</p>
+<div id="chords"></div></div>
+<section class="guide"><h2>Why do C major and A minor both appear?</h2><p>They share the notes C, D, E, F, G, A and B. Listen for the note that sounds like home. Switch between the two keys and play the suggested chords to hear how the tonal centre changes.</p></section>
+</article>
+</main>
+<script>
+document.getElementById('theme').onclick=()=>{
+  root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';
+  try{localStorage.setItem('theme',root.dataset.theme)}catch{}
+};
+</script>
+<script type="module" src="/tools/guitar.mjs"></script>
+</body></html>

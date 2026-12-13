@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IPv4 &amp; IPv6 Subnet Calculator | Alper Demiryay</title>
+<meta name="description" content="Calculate a CIDR network, subnet mask, wildcard mask, address range and usable host count for IPv4 or IPv6.">
+<link rel="canonical" href="https://alperdemiryay.com/tools/subnet-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Alper Demiryay">
+<meta property="og:title" content="IPv4 &amp; IPv6 Subnet Calculator | Alper Demiryay">
+<meta property="og:description" content="Calculate a CIDR network, subnet mask, wildcard mask, address range and usable host count for IPv4 or IPv6.">
+<meta property="og:url" content="https://alperdemiryay.com/tools/subnet-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/tools/tools.css">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "url": "https://alperdemiryay.com/tools/subnet-calculator/",
+  "@type": "WebApplication",
+  "name": "IPv4 & IPv6 Subnet Calculator",
+  "description": "Calculate a CIDR network, subnet mask, wildcard mask, address range and usable host count for IPv4 or IPv6.",
+  "operatingSystem": "Any",
+  "applicationCategory": "UtilitiesApplication",
+  "author": {
+    "@type": "Person",
+    "name": "Alper Demiryay",
+    "url": "https://alperdemiryay.com/"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}</script>
+<script>
+const root = document.documentElement;
+root.dataset.theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+try { root.dataset.theme = localStorage.getItem('theme') || root.dataset.theme; } catch {}
+</script>
+</head>
+<body>
+<header><div class="bar">
+<a class="brand" href="/">alper<strong>demiryay</strong>.com</a>
+<a href="/tools/">All tools</a><button id="theme" aria-label="Toggle color theme">◐</button>
+</div></header>
+<main>
+<aside><a class="heading" href="/tools/">Tools</a>
+<nav aria-label="Tools"><a href="/tools/subnet-calculator/" aria-current="page">Subnet calculator</a><a href="/tools/cidr-aggregator/">CIDR aggregator</a><a href="/tools/regex-textfsm-parser/">Regex &amp; TextFSM</a><a href="/tools/network-diagnostics/">Network diagnostics</a><a href="/tools/domain-scope-validator/">Scope validator</a><a href="/tools/tls-certificate-inspector/">TLS inspector</a><a href="/tools/running-pace-calculator/">Running pace</a><a href="/tools/guitar-harmony-explorer/">Guitar harmony</a></nav>
+</aside>
+<article id="subnet">
+<h1>IPv4 &amp; IPv6 Subnet Calculator</h1>
+<p>IPv4 and IPv6 calculations run entirely in your browser.</p>
+<label for="address">IP address or network with CIDR prefix</label>
+<input id="address" value="192.168.1.10/24" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="error">
+<div class="examples">Try
+<button>192.168.1.10/24</button><button>10.0.0.4/31</button><button>2001:db8::1/64</button>
+</div>
+<div aria-live="polite" aria-atomic="true">
+<p id="error"></p>
+<section id="results" hidden>
+<div class="summary">
+<div class="row"><strong id="family"></strong><button id="copy">Copy CIDR</button></div>
+<output id="network" for="address"></output>
+</div>
+<dl></dl><p id="note"></p>
+</section>
+</div>
+<noscript>Enable JavaScript to calculate a subnet.</noscript>
+<section class="guide"><h2>What does /24 mean?</h2><p>In 192.168.1.10/24, the first 24 bits identify the network. The block spans 192.168.1.0 to 192.168.1.255. With the network and broadcast addresses reserved, 254 host addresses remain. IPv6 has no broadcast address.</p></section>
+</article>
+</main>
+<script>
+document.getElementById('theme').onclick=()=>{
+  root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';
+  try{localStorage.setItem('theme',root.dataset.theme)}catch{}
+};
+</script>
+<script type="module">
+const $ = selector => document.querySelector(selector);
+import {calculate} from '/tools/subnet.mjs';
+const input = $('#address');
+function render() {
+  $('#results').hidden = true;
+  $('#copy').textContent = 'Copy CIDR';
+  $('#error').textContent = '';
+  input.removeAttribute('aria-invalid');
+  if (!input.value.trim()) return;
+  let net;
+  try { net = calculate(input.value); }
+  catch (error) {
+    $('#error').textContent = error.message;
+    input.setAttribute('aria-invalid','true');
+    return;
+  }
+  const {v6,prefix,network,start,end,first,last,mask,wildcard,total,hosts} = net;
+  $('#family').textContent = (v6 ? 'IPv6' : 'IPv4') + ' network';
+  $('#network').textContent = network;
+  const rows = [
+    ['First address', start], [!v6 && +prefix < 31 ? 'Last address · broadcast' : 'Last address',end],
+    ...(v6 ? [] : [['First usable host',first],['Last usable host',last]]),
+    [v6 ? 'Prefix mask' : 'Subnet mask',mask],['Wildcard mask',wildcard],
+    ['Total addresses',total.toLocaleString('en-US')],
+    v6 ? ['Host bits',128-prefix] : ['Usable hosts',hosts.toLocaleString('en-US')]
+  ];
+  $('dl').replaceChildren(...rows.map(([label,value]) => {
+    const cell = document.createElement('div');
+    for (const [tag,text] of [['dt',label],['dd',value]]) {
+      const element = document.createElement(tag);
+      element.textContent = text;
+      cell.append(element);
+    }
+    return cell;
+  }));
+  $('#note').textContent = v6 ? 'IPv6 has no broadcast. The total includes all addresses. Usable hosts depend on reserved addresses and allocation policy.' :
+    prefix === '31' ? 'Both addresses are usable on a point-to-point link (RFC 3021).' :
+    prefix === '32' ? 'A /32 identifies a single host.' :
+    'Usable hosts exclude the network and broadcast addresses.';
+  $('#results').hidden = false;
+}
+input.oninput = render;
+document.querySelectorAll('#subnet .examples button').forEach(button => {
+  button.onclick = () => { input.value = button.textContent; render(); };
+});
+$('#copy').onclick = async event => {
+  const button = event.currentTarget;
+  try { await navigator.clipboard.writeText($('#network').textContent); button.textContent = 'Copied'; }
+  catch { button.textContent = 'Select CIDR to copy manually'; }
+};
+render();
+
+</script>
+</body></html>

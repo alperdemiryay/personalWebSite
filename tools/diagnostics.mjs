@@ -166,8 +166,10 @@ function configure() {
   $('cost').textContent='Up to '+places().length*versions({}).length+' tests · availability depends on probes. IP literals use their own family.';
   reset();
 }
+if(run){
 $('moreChecks').onchange=configure;
 configure();
+}
 
 async function https(t,signal) {
   const start=performance.now();
@@ -257,6 +259,7 @@ async function check(t,signal) {
   if (!signal.aborted) report.push(entry);
 }
 
+if(run){
 run.onclick=async()=>{
   if (controller) { controller.abort(); return; }
   let targets;
@@ -301,4 +304,5 @@ function download(csv) {
 }
 $('diagCSV').onclick=()=>download(true);
 $('diagJSON').onclick=()=>download(false);
+}
 export {dns, https};

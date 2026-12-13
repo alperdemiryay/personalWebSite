@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IP &amp; CIDR Aggregator | Alper Demiryay</title>
+<meta name="description" content="Summarize IPv4 and IPv6 lists into CIDR blocks. Compare exact coverage with a broader range and check duplicates and overlaps.">
+<link rel="canonical" href="https://alperdemiryay.com/tools/cidr-aggregator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Alper Demiryay">
+<meta property="og:title" content="IP &amp; CIDR Aggregator | Alper Demiryay">
+<meta property="og:description" content="Summarize IPv4 and IPv6 lists into CIDR blocks. Compare exact coverage with a broader range and check duplicates and overlaps.">
+<meta property="og:url" content="https://alperdemiryay.com/tools/cidr-aggregator/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/tools/tools.css">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "url": "https://alperdemiryay.com/tools/cidr-aggregator/",
+  "@type": "WebApplication",
+  "name": "IP & CIDR Aggregator",
+  "description": "Summarize IPv4 and IPv6 lists into CIDR blocks. Compare exact coverage with a broader range and check duplicates and overlaps.",
+  "operatingSystem": "Any",
+  "applicationCategory": "UtilitiesApplication",
+  "author": {
+    "@type": "Person",
+    "name": "Alper Demiryay",
+    "url": "https://alperdemiryay.com/"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}</script>
+<script>
+const root = document.documentElement;
+root.dataset.theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+try { root.dataset.theme = localStorage.getItem('theme') || root.dataset.theme; } catch {}
+</script>
+</head>
+<body>
+<header><div class="bar">
+<a class="brand" href="/">alper<strong>demiryay</strong>.com</a>
+<a href="/tools/">All tools</a><button id="theme" aria-label="Toggle color theme">◐</button>
+</div></header>
+<main>
+<aside><a class="heading" href="/tools/">Tools</a>
+<nav aria-label="Tools"><a href="/tools/subnet-calculator/">Subnet calculator</a><a href="/tools/cidr-aggregator/" aria-current="page">CIDR aggregator</a><a href="/tools/regex-textfsm-parser/">Regex &amp; TextFSM</a><a href="/tools/network-diagnostics/">Network diagnostics</a><a href="/tools/domain-scope-validator/">Scope validator</a><a href="/tools/tls-certificate-inspector/">TLS inspector</a><a href="/tools/running-pace-calculator/">Running pace</a><a href="/tools/guitar-harmony-explorer/">Guitar harmony</a></nav>
+</aside>
+<article id="aggregate">
+<h1>IP &amp; CIDR Aggregator</h1>
+<p>Paste one IPv4 or IPv6 address or network per line. Processing stays in your browser.</p>
+<div class="modes" role="group" aria-label="Aggregation mode">
+<button aria-pressed="true" id="cover">Covering CIDRs</button>
+<button aria-pressed="false" id="exact">Exact only</button>
+</div>
+<p id="hint"></p>
+<div class="panes">
+<div>
+<div class="row"><label for="source">Input</label><button id="clear">Clear</button></div>
+<textarea id="source" spellcheck="false" wrap="off" placeholder="Paste addresses or CIDRs">192.168.1.0/31
+192.168.1.2
+192.168.1.3
+192.168.2.1
+192.168.2.2</textarea>
+</div>
+<div>
+<div class="row"><label for="output">CIDR output</label><button id="copyAll" disabled>Copy all</button></div>
+<textarea id="output" readonly wrap="off" aria-label="CIDR output"></textarea>
+</div>
+</div>
+<div aria-live="polite">
+<div class="summary" id="stats"></div>
+<p id="notice"></p>
+</div>
+<div class="row actions"><button id="example">Load example</button><button id="download" disabled>Download .txt ↓</button></div>
+<section class="guide"><h2>When should I use exact coverage?</h2><p>For an allowlist, use Exact only to avoid adding unintended addresses. For example, 192.168.2.1 and 192.168.2.2 need two /32 entries for exact coverage. A covering /30 also includes .0 and .3.</p></section>
+</article>
+</main>
+<script>
+document.getElementById('theme').onclick=()=>{
+  root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';
+  try{localStorage.setItem('theme',root.dataset.theme)}catch{}
+};
+</script>
+<script type="module">
+const $ = selector => document.querySelector(selector);
+const source = $('#source'), output = $('#output');
+const example = source.value;
+let expand = true, worker, timer;
+function refresh() {
+  clearTimeout(timer);
+  worker?.terminate();
+  output.value = '';
+  $('#notice').textContent = '';
+  $('#copyAll').textContent = 'Copy all';
+  $('#copyAll').disabled = $('#download').disabled = true;
+  $('#cover').setAttribute('aria-pressed', String(expand));
+  $('#exact').setAttribute('aria-pressed', String(!expand));
+  $('#hint').textContent = expand ?
+    'Consecutive addresses can expand to one CIDR up to twice the group size. Larger expansions use exact blocks.' :
+    'Return the fewest CIDRs covering only the supplied addresses. No extra addresses.';
+  const stats = $('#stats');
+  stats.textContent = 'Enter addresses to start.';
+  if (!source.value.trim()) return;
+  stats.textContent = 'Calculating…';
+  const fail = () => { stats.textContent = 'Calculation failed. Reload and try again.'; };
+  timer = setTimeout(() => {
+    try { worker = new Worker('/tools/aggregate.mjs',{type:'module'}); }
+    catch { fail(); return; }
+    worker.onerror = fail;
+    worker.onmessage = ({data}) => {
+      const {errors,blocks,count,unique,extra} = data;
+      if (errors) {
+        stats.textContent = errors.length + ' invalid lines. Correct them to generate output.';
+        $('#notice').textContent = errors.slice(0,10).join('\n') + (errors.length>10?'\nFirst 10 errors shown.':'');
+        return;
+      }
+      output.value = blocks.join('\n');
+      const num = n => n.toLocaleString('en-US');
+      stats.textContent = num(count) + ' entries  →  ' + num(blocks.length) + ' CIDRs  ·  ' +
+        num(unique) + ' unique addresses  ·  ' + num(extra) + ' extra';
+      if (extra) $('#notice').textContent = 'Includes addresses outside your input. Select Exact only to exclude them.';
+      $('#copyAll').disabled = $('#download').disabled = false;
+    };
+    worker.postMessage({text:source.value,expand});
+  },180);
+}
+source.oninput = refresh;
+$('#cover').onclick = () => { expand = true; refresh(); };
+$('#exact').onclick = () => { expand = false; refresh(); };
+$('#clear').onclick = () => { source.value = ''; refresh(); source.focus(); };
+$('#example').onclick = () => { source.value = example; refresh(); };
+$('#copyAll').onclick = async () => {
+  try { await navigator.clipboard.writeText(output.value); $('#copyAll').textContent = 'Copied'; }
+  catch { output.select(); $('#copyAll').textContent = 'Copy manually'; }
+};
+$('#download').onclick = () => {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([output.value+'\n'],{type:'text/plain'}));
+  link.download = 'aggregated-cidrs.txt';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href),1000);
+};
+refresh();
+</script>
+</body></html>

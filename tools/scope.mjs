@@ -1,4 +1,4 @@
-import {target,dns,https} from './diagnostics.mjs?v=4';
+import {target,dns,https} from './diagnostics.mjs?v=5';
 const $=id=>document.getElementById('scope'+id);
 let rows=[],controller;
 const policies=['Allow','Block','Unknown'];

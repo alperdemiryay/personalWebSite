@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Running Pace Calculator | Alper Demiryay</title>
+<meta name="description" content="Calculate running pace, distance or finish time for a 5K, 10K, half marathon or marathon. See kilometre splits, speed and minutes per mile.">
+<link rel="canonical" href="https://alperdemiryay.com/tools/running-pace-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Alper Demiryay">
+<meta property="og:title" content="Running Pace Calculator | Alper Demiryay">
+<meta property="og:description" content="Calculate running pace, distance or finish time for a 5K, 10K, half marathon or marathon. See kilometre splits, speed and minutes per mile.">
+<meta property="og:url" content="https://alperdemiryay.com/tools/running-pace-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/tools/tools.css">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "url": "https://alperdemiryay.com/tools/running-pace-calculator/",
+  "@type": "WebApplication",
+  "name": "Running Pace Calculator",
+  "description": "Calculate running pace, distance or finish time for a 5K, 10K, half marathon or marathon. See kilometre splits, speed and minutes per mile.",
+  "operatingSystem": "Any",
+  "applicationCategory": "SportsApplication",
+  "author": {
+    "@type": "Person",
+    "name": "Alper Demiryay",
+    "url": "https://alperdemiryay.com/"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}</script>
+<script>
+const root = document.documentElement;
+root.dataset.theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+try { root.dataset.theme = localStorage.getItem('theme') || root.dataset.theme; } catch {}
+</script>
+</head>
+<body>
+<header><div class="bar">
+<a class="brand" href="/">alper<strong>demiryay</strong>.com</a>
+<a href="/tools/">All tools</a><button id="theme" aria-label="Toggle color theme">◐</button>
+</div></header>
+<main>
+<aside><a class="heading" href="/tools/">Tools</a>
+<nav aria-label="Tools"><a href="/tools/subnet-calculator/">Subnet calculator</a><a href="/tools/cidr-aggregator/">CIDR aggregator</a><a href="/tools/regex-textfsm-parser/">Regex &amp; TextFSM</a><a href="/tools/network-diagnostics/">Network diagnostics</a><a href="/tools/domain-scope-validator/">Scope validator</a><a href="/tools/tls-certificate-inspector/">TLS inspector</a><a href="/tools/running-pace-calculator/" aria-current="page">Running pace</a><a href="/tools/guitar-harmony-explorer/">Guitar harmony</a></nav>
+</aside>
+<article id="pace">
+<h1>Running Pace Calculator</h1>
+<p>Enter any two values. The highlighted field updates automatically. Edit it to recalculate the other value.</p>
+<div class="examples" id="races"><button data-km="5">5K</button><button data-km="10">10K</button><button data-km="21.0975">Half marathon</button><button data-km="42.195">Marathon</button><button data-km="50">50K</button></div>
+<div class="fields">
+<div><label for="runDist">Distance (km)</label><input id="runDist" inputmode="decimal" placeholder="10" autocomplete="off"></div>
+<div><label for="runTime">Time (h:mm:ss)</label><input id="runTime" placeholder="00:50:00" autocomplete="off"></div>
+<div><label for="runPace">Pace (min/km)</label><input id="runPace" placeholder="5:00" autocomplete="off"></div>
+</div>
+<div class="row"><p>Time also accepts mm:ss. Use m:ss for pace.</p><button id="runClear">Clear</button></div>
+<p id="paceHint" aria-live="polite"></p>
+<div id="runReport" hidden>
+<div class="summary" aria-live="polite"><strong id="paceAnswer"></strong><p id="runSpeed"></p></div>
+<div class="row"><strong>Even splits</strong><select id="runStep" aria-label="Split interval"><option value="1">Every 1 km</option><option value="5">Every 5 km</option><option value="10">Every 10 km</option></select></div>
+<table><thead><tr><th>km</th><th>Split</th><th>Elapsed</th></tr></thead><tbody id="runRows"></tbody></table>
+</div><section class="guide"><h2>What pace do I need for a 50-minute 10K?</h2><p>Enter 10 km and 50:00. At 5:00 per kilometre you reach 5 km in 25 minutes and finish in 50 minutes. Choose 1 km splits for individual checkpoints or 5 km splits for a longer race.</p></section>
+</article>
+</main>
+<script>
+document.getElementById('theme').onclick=()=>{
+  root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';
+  try{localStorage.setItem('theme',root.dataset.theme)}catch{}
+};
+</script>
+<script type="module" src="/tools/pace.mjs"></script>
+</body></html>

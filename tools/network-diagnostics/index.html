@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DNS, HTTPS &amp; BGP Diagnostics | Alper Demiryay</title>
+<meta name="description" content="Look up DNS records, compare resolvers, check HTTPS reachability and inspect BGP routes, origin ASNs and RPKI status.">
+<link rel="canonical" href="https://alperdemiryay.com/tools/network-diagnostics/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Alper Demiryay">
+<meta property="og:title" content="DNS, HTTPS &amp; BGP Diagnostics | Alper Demiryay">
+<meta property="og:description" content="Look up DNS records, compare resolvers, check HTTPS reachability and inspect BGP routes, origin ASNs and RPKI status.">
+<meta property="og:url" content="https://alperdemiryay.com/tools/network-diagnostics/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/tools/tools.css">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "url": "https://alperdemiryay.com/tools/network-diagnostics/",
+  "@type": "WebApplication",
+  "name": "DNS, HTTPS & BGP Diagnostics",
+  "description": "Look up DNS records, compare resolvers, check HTTPS reachability and inspect BGP routes, origin ASNs and RPKI status.",
+  "operatingSystem": "Any",
+  "applicationCategory": "UtilitiesApplication",
+  "author": {
+    "@type": "Person",
+    "name": "Alper Demiryay",
+    "url": "https://alperdemiryay.com/"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}</script>
+<script>
+const root = document.documentElement;
+root.dataset.theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+try { root.dataset.theme = localStorage.getItem('theme') || root.dataset.theme; } catch {}
+</script>
+</head>
+<body>
+<header><div class="bar">
+<a class="brand" href="/">alper<strong>demiryay</strong>.com</a>
+<a href="/tools/">All tools</a><button id="theme" aria-label="Toggle color theme">◐</button>
+</div></header>
+<main>
+<aside><a class="heading" href="/tools/">Tools</a>
+<nav aria-label="Tools"><a href="/tools/subnet-calculator/">Subnet calculator</a><a href="/tools/cidr-aggregator/">CIDR aggregator</a><a href="/tools/regex-textfsm-parser/">Regex &amp; TextFSM</a><a href="/tools/network-diagnostics/" aria-current="page">Network diagnostics</a><a href="/tools/domain-scope-validator/">Scope validator</a><a href="/tools/tls-certificate-inspector/">TLS inspector</a><a href="/tools/running-pace-calculator/">Running pace</a><a href="/tools/guitar-harmony-explorer/">Guitar harmony</a></nav>
+</aside>
+<article id="diagnostics">
+<div class="row"><h1>DNS, HTTPS &amp; BGP Diagnostics</h1><button id="diagExample">Load example</button></div>
+<p>DNS &amp; ECH · Reachability · Routing · Multi-location tests</p>
+<label for="hosts">Public domains or IP addresses · up to 5, one per line</label>
+<textarea id="hosts" placeholder="alperdemiryay.com" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+<div class="checks">
+<label><input type="checkbox" id="dnsCheck" checked> DNS / PTR</label>
+<label><input type="checkbox" id="httpsCheck" checked> Browser HTTPS</label>
+<label><input type="checkbox" id="bgpCheck" checked> BGP &amp; ASN</label>
+</div>
+<fieldset id="moreChecks">
+<legend>Additional checks</legend>
+<div class="checks">
+<label><input type="checkbox" id="echCheck" checked>ECH &amp; TLS</label>
+<label><input type="checkbox" id="explore">DNS explorer</label>
+<label><input type="checkbox" id="compare">Compare resolvers</label>
+<label><input type="checkbox" id="routing">RPKI, visibility &amp; history</label>
+</div>
+<p>ECH and HTTP/3 reflect DNS advertisements. TLS negotiation is not verified. </p>
+<div id="turkcellOptions" hidden>
+<label>Turkcell DNS <select id="turkcell"><option>213.74.0.1</option><option>213.74.1.1</option></select></label>
+<p>Comparison sends domains to Cloudflare and Globalping for Superonline DNS via AS34984 in Türkiye. Three tests per domain. Measurements may be public. Probe locations may differ.</p>
+</div>
+<label><input type="checkbox" id="remote">Remote reachability &amp; path · Globalping</label>
+<div id="remoteOptions" hidden>
+<p>One authorized public target per run. The target and results may be visible to others. Each location uses one test per IP family. Stop ends local polling only.</p>
+<div class="checks">
+<label>Test <select id="method"><option value="ping">Ping</option><option value="traceroute">Traceroute</option><option value="mtr">MTR</option><option value="http">HTTP</option><option value="https">HTTPS</option></select></label>
+<label>Domain family <select id="familyChoice"><option value="4">IPv4</option><option value="6">IPv6</option><option value="both">Both</option></select></label>
+</div>
+<div class="checks" id="locations">
+<label><input type="checkbox" value="TR" checked>Türkiye</label>
+<label><input type="checkbox" value="DE">Germany</label>
+<label><input type="checkbox" value="NL">Netherlands</label>
+<label><input type="checkbox" value="US">USA</label>
+</div>
+<p id="cost"></p>
+</div>
+</fieldset>
+<p>Domains always require Google DNS. For IPs, DNS enables reverse lookup. RIPEstat receives public IPs for BGP. HTTPS sends a HEAD request from your browser. Do not enter confidential targets.</p>
+<label class="permit"><input type="checkbox" id="permit"> I am authorized to check these targets and share them with the selected services.</label>
+<div class="row summary"><p id="diagStatus" role="status">Ready</p><div><button id="diagClear">Clear</button> <button id="diagRun">Run checks</button></div></div>
+<div id="diagResults"></div>
+<div class="row"><p>Sources · <a href="https://dns.google/" rel="noreferrer">Google Public DNS</a> / <a href="https://stat.ripe.net/" rel="noreferrer">RIPEstat</a></p>
+<div><button disabled id="diagCSV">CSV ↓</button> <button disabled id="diagJSON">JSON ↓</button></div></div>
+<details><summary>How to read the results</summary>
+<p>Checked is the query completion time. DNS TTL is not a modification date. RIS updates reflect collector observations for the exact prefix during the displayed window. DNS shows public A and AAAA records or PTR for IPs. Your device may resolve a different address. BGP shows the announced prefix and origin AS for the first public IP per family, not your local routing table.</p>
+<p>HTTPS checks the root URL without cookies or following redirects. Time includes connection setup and browser overhead. Cross-origin sites without CORS permission can appear inconclusive even when online. IP checks may fail certificate validation.</p></details>
+<section class="guide"><h2>Why can DNS and HTTPS results differ?</h2><p>A DNS answer shows where a name points. A browser request can still fail because of TLS, network policy or cross-origin restrictions. Compare the results separately before drawing conclusions about an outage.</p></section>
+</article>
+</main>
+<script>
+document.getElementById('theme').onclick=()=>{
+  root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';
+  try{localStorage.setItem('theme',root.dataset.theme)}catch{}
+};
+</script>
+<script type="module" src="/tools/diagnostics.mjs?v=5"></script>
+</body></html>

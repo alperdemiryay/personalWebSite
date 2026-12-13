@@ -3,143 +3,76 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tools · Networking, Running &amp; Guitar | Alper Demiryay</title>
-<style>
-*{box-sizing:border-box}
-:root{color-scheme:light;--bg:#f8fafc;--surface:white;--text:#0f172a;--muted:#475569;--primary:#0369a1;--line:#dbe4ed;--tint:#eaf6fc;--error:#b42318}
-[data-theme=dark]{color-scheme:dark;--bg:#0b1220;--surface:#0f172a;--text:#e5e7eb;--muted:#a4b4c9;--primary:#38bdf8;--line:#293952;--tint:#102a40;--error:#fda49d}
-body{margin:0;background:radial-gradient(ellipse at top right,#38bdf811,transparent 60%),var(--bg);color:var(--text);font:16px/1.5 system-ui,sans-serif;min-height:100vh}
-header,article{background:var(--surface);border-bottom:1px solid var(--line)}
-.bar,main{max-width:1100px;margin:auto;padding:0 22px}
-.bar,.row,.examples{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.bar,.row{justify-content:space-between}
-.bar{min-height:64px}
-a,button,strong,span{color:var(--primary)}
-a{text-decoration:none}
-.brand{font-weight:700;color:var(--text);margin-right:auto}
-button{cursor:pointer;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font:inherit;font-size:14px}
-button:hover,button:focus-visible{border-color:var(--primary)}
-main{display:grid;grid-template-columns:210px minmax(0,1fr);gap:36px;margin-top:42px;padding-bottom:48px}
-h1,h2,p,dl,dd{margin:0}
-h1{font-size:30px;margin-bottom:18px}
-h2{font-size:clamp(22px,3vw,28px);letter-spacing:-.6px}
-nav a{display:block;padding:11px 14px;border-radius:10px;font-size:15px;font-weight:600}
-[aria-current],.summary{background:var(--tint)}
-article{border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,30px);box-shadow:0 12px 40px #0f172a08}
-p,dt,.examples{color:var(--muted);font-size:14px}
-label{display:block;font-weight:600;font-size:14px;margin:22px 0 7px}
-input,dd,.examples button{font-family:ui-monospace,Consolas,monospace}
-input{width:100%;padding:14px;border-radius:10px;background:var(--bg);color:inherit;border:1px solid var(--line);font-size:17px}
-input:focus{outline:2px solid var(--primary)}
-.examples{gap:8px;margin:12px 0 22px}
-.examples button{font-size:13px}
-.summary{padding:16px;border-radius:12px}
-#network{display:block;font:600 clamp(18px,3vw,24px) monospace;overflow-wrap:anywhere}
-dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
-dl div{padding:14px 0;border-bottom:1px solid var(--line)}
-dd{overflow-wrap:anywhere;margin-top:3px}
-#note{margin-top:16px}
-#error{color:var(--error)}
-@media(max-width:760px){main{display:block;margin-top:18px}nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}h1{font-size:22px;margin-bottom:8px}nav a{padding:6px 10px}.bar,main{padding-inline:12px}}
-@media(max-width:540px){dl{grid-template-columns:1fr}.bar{gap:7px}.bar a{font-size:14px}}
-nav a+a{margin-top:4px}
-.modes{display:flex;gap:6px;margin:20px 0 8px}
-[aria-pressed=true],#download:enabled{background:var(--primary);color:var(--bg);font-weight:600}
-button:disabled{opacity:.5;cursor:default}
-.panes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:20px 0 14px}
-.panes label{margin:0}
-textarea{display:block;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px;width:100%;height:220px;resize:vertical;margin-top:8px;font:15px/1.7 monospace}
-textarea:focus{outline:2px solid var(--primary)}
-#output{color:var(--primary)}
-#stats{font-size:15px;font-weight:600;overflow-wrap:anywhere}
-#notice{white-space:pre-line;margin-top:10px;max-height:140px;overflow:auto;color:var(--error)}
-.actions{margin-top:16px}
-@media(max-width:640px){.panes{grid-template-columns:minmax(0,1fr)}textarea{height:164px;font-size:16px}.modes button{font-size:13px}nav a+a{margin:0}}
-#parser .engines,#parser .actions,#flags{display:flex;gap:6px;flex-wrap:wrap}
-#parser .editors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:16px 0}
-#parser label{margin:0}
-#parser textarea{height:190px;font-size:14px;line-height:1.55;margin-bottom:7px;tab-size:2}
-#flags[hidden]{display:none}
-#flags label{font-size:12px;color:var(--muted);font-weight:500}
-#flags input{width:auto;margin:0;vertical-align:middle;accent-color:var(--primary)}
-#parser select{background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px}
-#engineInfo{margin-top:8px}
-#parser .runbar{padding:10px 12px;background:var(--tint);border-radius:10px;margin-bottom:18px}
-#progress{flex:1 1 175px;overflow-wrap:anywhere;white-space:pre-wrap}
-#progress.error{color:var(--error)}
-#run{background:var(--primary);color:var(--bg);font-weight:600;padding-inline:20px}
-#grid{overflow:auto;max-height:360px;margin:10px 0;border:1px solid var(--line);border-radius:10px}
-#grid table{border-collapse:collapse;width:100%;text-align:left;font:14px/1.5 monospace}
-#grid th,#grid td,#grid pre{padding:9px 12px;margin:0;white-space:pre}
-#grid th{position:sticky;top:0;background:var(--tint);font:600 13px system-ui}
-#grid tr+tr{border-top:1px solid var(--line)}
-#grid tr:hover{background:var(--bg)}
-@media(max-width:930px){#parser .editors{grid-template-columns:minmax(0,1fr)}#parser textarea{height:150px;font-size:16px}}
-#hosts{height:132px;font-size:16px}
-#diagnostics input{width:auto;accent-color:var(--primary);vertical-align:middle;margin:0 5px 0 0}
-.checks{display:flex;gap:16px;flex-wrap:wrap;margin:14px 0}
-.checks label{margin:0}
-#diagnostics label{cursor:pointer}
-#diagnostics .permit{font-weight:500;margin:14px 0}
-#diagRun{background:var(--primary);color:var(--bg);font-weight:650}
-#diagStatus{flex:1 1 160px;overflow-wrap:anywhere}
-#diagResults{margin:16px 0}
-#diagResults section{border:1px solid var(--line);border-radius:12px;margin:10px 0;padding:14px;overflow-wrap:anywhere}
-#diagResults h3{margin:0 0 8px;font-size:17px}
-#diagResults div{display:grid;grid-template-columns:110px minmax(0,1fr);border-top:1px solid var(--line);padding:8px 0;font-size:14px}
-#diagResults code{white-space:pre-wrap;font-size:14px}
-#diagnostics details{margin-top:16px;font-size:14px}
-#diagnostics summary{cursor:pointer;color:var(--primary)}
-#diagnostics details p{margin:8px 0}
-@media(max-width:520px){#diagResults div{grid-template-columns:1fr;gap:4px}}
-#moreChecks{min-width:0;border:1px solid var(--line);border-radius:12px;margin:12px 0;padding:0 14px 14px}
-#moreChecks legend{color:var(--primary);font-weight:600;font-size:14px}
-#moreChecks select{background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px}
-#remoteOptions{margin-top:8px}
-#diagResults code{max-height:300px;overflow:auto}
-#diagResults summary{background:var(--tint);padding:8px;border-radius:7px;font-weight:600}
-#diagResults details{margin-top:10px}
-#diagResults code{line-height:1.65}
-#diagResults strong small{display:block;font:11px/1.45 system-ui;color:var(--muted);padding-right:6px;margin-top:4px}
-#scope{overflow-wrap:anywhere}
-#scope .row,#scopeMessage,#scope .summary{margin-top:14px}
-#scopeRun{background:var(--primary);color:var(--bg);font-weight:600}
-#scope select{background:var(--surface);color:inherit;font:inherit;border:1px solid var(--line);border-radius:8px;padding:7px}
-#scope input{width:auto;accent-color:var(--primary)}
-#scopeList section{border-bottom:1px solid var(--line);padding:15px 0}
-#scopeList p{white-space:pre-line;margin:6px 0}
-#scopeList b[data-alert=true],#scopeMessage{color:var(--error)}
-#scopeList label{margin:0}
-#scopeSource{height:138px}
-#tls{overflow-wrap:anywhere}
-#tls .row,#tls details,#tlsStatus,#tls .summary{margin-top:16px}
-#tls input[type=file]{font:14px system-ui;padding:10px}
-#tls summary{font-weight:600;color:var(--primary);cursor:pointer}
-#tlsRun{background:var(--primary);color:var(--bg);font-weight:600}
-#tls .bad{color:var(--error)}
-#tls dd{font-size:14px}
-#tls dl div:last-child{grid-column:1/-1}
-#pace,#guitar{overflow-wrap:anywhere}
-#pace .row,#guitar .row,#guitar .summary,#pace .summary{margin-top:16px}
-#pace .fields,#chords{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(165px,100%),1fr));gap:12px}
-#pace input[data-auto]{color:var(--primary);border-color:var(--primary);background:var(--tint)}
-#pace select,#guitar select{max-width:100%;background:var(--surface);color:inherit;border:1px solid var(--line);border-radius:8px;padding:7px;font:inherit}
-#pace table{width:100%;border-collapse:collapse;text-align:right;font:14px/2.3 ui-monospace,monospace}
-#pace th,#pace td{border-bottom:1px solid var(--line)}
-#pace th:first-child,#pace td:first-child{text-align:left}
-#pace tbody tr:last-child{color:var(--primary);font-weight:700}
-#paceAnswer,#keyTitle{font-size:22px}
-#paceHint,#noteHint{margin-top:10px}
-#chords{margin-top:16px}
-#chords section{text-align:center;border:1px solid var(--line);border-radius:12px;padding:14px 8px}
-#chords svg{width:145px;max-width:100%;display:block;margin:auto}
-#chords strong{font-size:19px}
-#chords button{margin-top:10px}
-#chords code{display:block;margin:6px 0}
-#guitar .examples,#pace .examples{margin-bottom:0}
-#pace label,#guitar label{margin-top:14px}
-#paceHint[role=alert],#noteHint[role=alert]{color:var(--error)}
-</style>
+<title>Free Network, Running &amp; Guitar Tools | Alper Demiryay</title>
+<meta name="description" content="Calculate subnets and running pace, aggregate IPs, parse text, check DNS and TLS certificates, or find guitar chords from a melody.">
+<link rel="canonical" href="https://alperdemiryay.com/tools/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Alper Demiryay">
+<meta property="og:title" content="Free Network, Running &amp; Guitar Tools | Alper Demiryay">
+<meta property="og:description" content="Calculate subnets and running pace, aggregate IPs, parse text, check DNS and TLS certificates, or find guitar chords from a melody.">
+<meta property="og:url" content="https://alperdemiryay.com/tools/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/tools/tools.css">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "url": "https://alperdemiryay.com/tools/",
+  "@type": "CollectionPage",
+  "name": "Free Network, Running & Guitar Tools",
+  "description": "Calculate subnets and running pace, aggregate IPs, parse text, check DNS and TLS certificates, or find guitar chords from a melody.",
+  "mainEntity": {
+    "@type": "ItemList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "IPv4 & IPv6 Subnet Calculator",
+        "url": "https://alperdemiryay.com/tools/subnet-calculator/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "IP & CIDR Aggregator",
+        "url": "https://alperdemiryay.com/tools/cidr-aggregator/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "Regex & TextFSM Parser",
+        "url": "https://alperdemiryay.com/tools/regex-textfsm-parser/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 4,
+        "name": "DNS, HTTPS & BGP Diagnostics",
+        "url": "https://alperdemiryay.com/tools/network-diagnostics/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 5,
+        "name": "Domain Scope Validator",
+        "url": "https://alperdemiryay.com/tools/domain-scope-validator/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 6,
+        "name": "TLS Certificate Inspector & Root CA Validation",
+        "url": "https://alperdemiryay.com/tools/tls-certificate-inspector/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 7,
+        "name": "Running Pace Calculator",
+        "url": "https://alperdemiryay.com/tools/running-pace-calculator/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 8,
+        "name": "Guitar Key Finder & Chord Diagrams",
+        "url": "https://alperdemiryay.com/tools/guitar-harmony-explorer/"
+      }
+    ]
+  }
+}</script>
 <script>
 const root = document.documentElement;
 root.dataset.theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
@@ -151,349 +84,25 @@ try { root.dataset.theme = localStorage.getItem('theme') || root.dataset.theme; 
 <a class="brand" href="/">alper<strong>demiryay</strong>.com</a>
 <a href="/">Home</a><button id="theme" aria-label="Toggle color theme">◐</button>
 </div></header>
-<main>
-<aside><h1>Tools</h1>
-<nav aria-label="Tools"><a href="#subnet" aria-current="page">Subnet calculator</a><a href="#aggregate">CIDR aggregator</a><a href="#parser">Regex &amp; TextFSM</a><a href="#diagnostics">Network diagnostics</a><a href="#scope">Scope validator</a><a href="#tls">TLS inspector</a><a href="#pace">Running pace</a><a href="#guitar">Guitar harmony</a></nav>
-</aside>
-<article id="subnet">
-<h2>Subnet calculator</h2>
-<p>IPv4 and IPv6 calculations run entirely in your browser.</p>
-<label for="address">IP address or network with CIDR prefix</label>
-<input id="address" value="192.168.1.10/24" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="error">
-<div class="examples">Try
-<button>192.168.1.10/24</button><button>10.0.0.4/31</button><button>2001:db8::1/64</button>
-</div>
-<div aria-live="polite" aria-atomic="true">
-<p id="error"></p>
-<section id="results" hidden>
-<div class="summary">
-<div class="row"><strong id="family"></strong><button id="copy">Copy CIDR</button></div>
-<output id="network" for="address"></output>
-</div>
-<dl></dl><p id="note"></p>
-</section>
-</div>
-<noscript>Enable JavaScript to calculate a subnet.</noscript>
-</article>
-<article id="aggregate" hidden>
-<h2>CIDR aggregator</h2>
-<p>Paste one IPv4 or IPv6 address or network per line. Processing stays in your browser.</p>
-<div class="modes" role="group" aria-label="Aggregation mode">
-<button aria-pressed="true" id="cover">Covering CIDRs</button>
-<button aria-pressed="false" id="exact">Exact only</button>
-</div>
-<p id="hint"></p>
-<div class="panes">
-<div>
-<div class="row"><label for="source">Input</label><button id="clear">Clear</button></div>
-<textarea id="source" spellcheck="false" wrap="off" placeholder="Paste addresses or CIDRs">192.168.1.0/31
-192.168.1.2
-192.168.1.3
-192.168.2.1
-192.168.2.2</textarea>
-</div>
-<div>
-<div class="row"><label for="output">CIDR output</label><button id="copyAll" disabled>Copy all</button></div>
-<textarea id="output" readonly wrap="off" aria-label="CIDR output"></textarea>
-</div>
-</div>
-<div aria-live="polite">
-<div class="summary" id="stats"></div>
-<p id="notice"></p>
-</div>
-<div class="row actions"><button id="example">Load example</button><button id="download" disabled>Download .txt ↓</button></div>
-</article>
-<article id="parser" hidden>
-<div class="row">
-<h2>Text parser</h2>
-<div class="engines" role="group" aria-label="Parser engine">
-<button id="rx" aria-pressed="true">Regex</button><button id="fsm" aria-pressed="false">TextFSM</button>
-</div>
-</div>
-<p id="engineInfo"></p>
-<div class="editors">
-<div>
-<div class="row"><label for="pattern" id="patternLabel">01 · Pattern</label><button id="sample">Example</button></div>
-<textarea id="pattern" autocomplete="off" autocapitalize="off" spellcheck="false" wrap="off"></textarea>
-<div id="flags">
-<label><input type="checkbox" value="i"> Ignore case</label>
-<label><input type="checkbox" value="m" checked> Multiline</label>
-<label><input type="checkbox" value="s"> Dot all</label>
-</div>
-</div>
-<div>
-<div class="row"><label for="raw">02 · Input text</label><button id="openFile">Open file</button></div>
-<input hidden type="file" id="localFile">
-<textarea id="raw" autocomplete="off" autocapitalize="off" spellcheck="false" wrap="off"></textarea>
-<p id="size"></p>
-</div>
-</div>
-<div class="row runbar">
-<p id="progress" role="status"></p>
-<div><button id="resetParser">Clear</button> <button id="run">Parse ↵</button></div>
-</div>
-<div class="row">
-<b>03 · Results</b>
-<div class="actions">
-<select id="view" aria-label="Output format"><option>Table</option><option>JSON</option><option>CSV</option></select>
-<button id="copyRows" disabled>Copy all</button>
-<button id="saveRows" disabled>Download</button>
-</div>
-</div>
-<div id="grid" tabindex="0" aria-label="Parsed results"></div>
-<div class="row"><p id="range"></p><div id="paging" hidden><button id="prev">Previous</button> <button id="next">Next</button></div></div>
-</article>
-<article id="diagnostics" hidden>
-<div class="row"><h2>Network diagnostics</h2><button id="diagExample">Load example</button></div>
-<p>DNS &amp; ECH · Reachability · Routing · Multi-location tests</p>
-<label for="hosts">Public domains or IP addresses · up to 5, one per line</label>
-<textarea id="hosts" placeholder="alperdemiryay.com" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
-<div class="checks">
-<label><input type="checkbox" id="dnsCheck" checked> DNS / PTR</label>
-<label><input type="checkbox" id="httpsCheck" checked> Browser HTTPS</label>
-<label><input type="checkbox" id="bgpCheck" checked> BGP &amp; ASN</label>
-</div>
-<fieldset id="moreChecks">
-<legend>Additional checks</legend>
-<div class="checks">
-<label><input type="checkbox" id="echCheck" checked>ECH &amp; TLS</label>
-<label><input type="checkbox" id="explore">DNS explorer</label>
-<label><input type="checkbox" id="compare">Compare resolvers</label>
-<label><input type="checkbox" id="routing">RPKI, visibility &amp; history</label>
-</div>
-<p>ECH and HTTP/3 reflect DNS advertisements. TLS negotiation is not verified. </p>
-<div id="turkcellOptions" hidden>
-<label>Turkcell DNS <select id="turkcell"><option>213.74.0.1</option><option>213.74.1.1</option></select></label>
-<p>Comparison sends domains to Cloudflare and Globalping for Superonline DNS via AS34984 in Türkiye. Three tests per domain. Measurements may be public. Probe locations may differ.</p>
-</div>
-<label><input type="checkbox" id="remote">Remote reachability &amp; path · Globalping</label>
-<div id="remoteOptions" hidden>
-<p>One authorized public target per run. The target and results may be visible to others. Each location uses one test per IP family. Stop ends local polling only.</p>
-<div class="checks">
-<label>Test <select id="method"><option value="ping">Ping</option><option value="traceroute">Traceroute</option><option value="mtr">MTR</option><option value="http">HTTP</option><option value="https">HTTPS</option></select></label>
-<label>Domain family <select id="familyChoice"><option value="4">IPv4</option><option value="6">IPv6</option><option value="both">Both</option></select></label>
-</div>
-<div class="checks" id="locations">
-<label><input type="checkbox" value="TR" checked>Türkiye</label>
-<label><input type="checkbox" value="DE">Germany</label>
-<label><input type="checkbox" value="NL">Netherlands</label>
-<label><input type="checkbox" value="US">USA</label>
-</div>
-<p id="cost"></p>
-</div>
-</fieldset>
-<p>Domains always require Google DNS. For IPs, DNS enables reverse lookup. RIPEstat receives public IPs for BGP. HTTPS sends a HEAD request from your browser. Do not enter confidential targets.</p>
-<label class="permit"><input type="checkbox" id="permit"> I am authorized to check these targets and share them with the selected services.</label>
-<div class="row summary"><p id="diagStatus" role="status">Ready</p><div><button id="diagClear">Clear</button> <button id="diagRun">Run checks</button></div></div>
-<div id="diagResults"></div>
-<div class="row"><p>Sources · <a href="https://dns.google/" rel="noreferrer">Google Public DNS</a> / <a href="https://stat.ripe.net/" rel="noreferrer">RIPEstat</a></p>
-<div><button disabled id="diagCSV">CSV ↓</button> <button disabled id="diagJSON">JSON ↓</button></div></div>
-<details><summary>How to read the results</summary>
-<p>Checked is the query completion time. DNS TTL is not a modification date. RIS updates reflect collector observations for the exact prefix during the displayed window. DNS shows public A and AAAA records or PTR for IPs. Your device may resolve a different address. BGP shows the announced prefix and origin AS for the first public IP per family, not your local routing table.</p>
-<p>HTTPS checks the root URL without cookies or following redirects. Time includes connection setup and browser overhead. Cross-origin sites without CORS permission can appear inconclusive even when online. IP checks may fail certificate validation.</p></details>
-</article>
-<article id="scope" hidden>
-<h2>Domain Scope Validator</h2>
-<p>Compare the expected policy with what you observe on this test network. Only the exact hostnames you enter are checked.</p>
-<label for="scopeSource">Hostname, expected policy, optional observation</label>
-<p>One per line · Allow or Block · Up to 50 public names. Paste CSV or separate fields with spaces.</p>
-<textarea id="scopeSource" spellcheck="false" autocapitalize="off" placeholder="www.example.com Allow&#10;video.example.com Block"></textarea>
-<div class="row"><button id="scopeReview">Review offline</button><button id="scopeExample">Try offline example</button><button id="scopeClear">Clear</button></div>
-<label><input type="checkbox" id="scopePermit"> I’m authorized to test these hosts and share their names with Google Public DNS.</label>
-<p>Network checks request A and AAAA records from Google, then send an HTTPS HEAD from this browser for publicly resolved hosts. Google answers may differ from local DNS. Browser DNS settings, VPNs and proxies affect the path.</p>
-<div class="row"><button id="scopeRun" disabled>Run network checks</button></div>
-<p id="scopeMessage" role="alert"></p>
-<div id="scopeReport" hidden>
-<div class="summary"><strong id="scopeStats" role="status"></strong><p>Confirm each observation using the actual page or independent network evidence. A response can be a block page. A failed request can be caused by CORS, TLS or a timeout. Leave uncertain cases as Unknown.</p></div>
-<div class="row"><select id="scopeFilter" aria-label="Filter results"><option>All results</option><option>Overblocking</option><option>Underblocking</option><option>Unknown</option><option>Pass</option></select><button id="scopeCSV">Export CSV</button><button id="scopeJSON">Export JSON</button></div>
-<div id="scopeList"></div></div>
-</article>
-<article id="tls" hidden>
-<h2>TLS Certificate Inspector</h2>
-<p>Check the hostname, validity dates and certificate path for a TLS server.</p>
-<form id="tlsForm">
-<label for="tlsHost">Domain</label>
-<input required maxlength="254" id="tlsHost" placeholder="alperdemiryay.com" spellcheck="false" autocapitalize="off">
-<p>Live lookup sends this public hostname to SSL.sh on port 443. Results may be cached for five minutes.</p>
-<label for="tlsRoots">Root CA certificates · optional</label>
-<input id="tlsRoots" type="file" multiple accept=".crt,.cer,.pem,.der">
-<p>Use one or more self-signed CA certificates in PEM or DER. Selecting files replaces the default Mozilla trust bundle. Never include private keys.</p>
-<details id="tlsLocal"><summary>Use a local server chain</summary>
-<p>Choose a leaf-first PEM chain or single DER certificate to skip the external hostname lookup. Enter the expected DNS name above.</p>
-<label for="tlsFile">Server certificate or chain</label>
-<input type="file" id="tlsFile" accept=".crt,.cer,.pem,.der">
-</details>
-<div class="row"><button id="tlsRun">Inspect &amp; validate</button><button type="reset">Clear</button></div>
-</form>
-<p id="tlsStatus" role="status"></p>
-<p>Files stay in your browser. The validation engine and CA bundle download on first use. Revocation (OCSP/CRL) and browser-specific policies are not checked.</p>
-<section id="tlsReport" hidden>
-<div class="summary"><strong id="tlsResult"></strong><p id="tlsInfo"></p></div>
-<div id="tlsList"></div>
-<div class="row"><button id="tlsSave">Download chain</button><button id="tlsJSON">Export JSON</button></div>
-</section>
-</article>
-<article id="pace" hidden>
-<h2>Running Pace Calculator</h2>
-<p>Enter any two values. The highlighted field updates automatically. Edit it to recalculate the other value.</p>
-<div class="examples" id="races"><button data-km="5">5K</button><button data-km="10">10K</button><button data-km="21.0975">Half marathon</button><button data-km="42.195">Marathon</button><button data-km="50">50K</button></div>
-<div class="fields">
-<div><label for="runDist">Distance (km)</label><input id="runDist" inputmode="decimal" placeholder="10" autocomplete="off"></div>
-<div><label for="runTime">Time (h:mm:ss)</label><input id="runTime" placeholder="00:50:00" autocomplete="off"></div>
-<div><label for="runPace">Pace (min/km)</label><input id="runPace" placeholder="5:00" autocomplete="off"></div>
-</div>
-<div class="row"><p>Time also accepts mm:ss. Use m:ss for pace.</p><button id="runClear">Clear</button></div>
-<p id="paceHint" aria-live="polite"></p>
-<div id="runReport" hidden>
-<div class="summary" aria-live="polite"><strong id="paceAnswer"></strong><p id="runSpeed"></p></div>
-<div class="row"><strong>Even splits</strong><select id="runStep" aria-label="Split interval"><option value="1">Every 1 km</option><option value="5">Every 5 km</option><option value="10">Every 10 km</option></select></div>
-<table><thead><tr><th>km</th><th>Split</th><th>Elapsed</th></tr></thead><tbody id="runRows"></tbody></table>
-</div></article>
-<article id="guitar" hidden>
-<h2>Guitar Harmony Explorer</h2>
-<p>Enter notes from a melody to explore possible keys and guitar chords. Try letter names or fixed Do, including sharps and flats.</p>
-<label for="melody">Melody notes</label><input id="melody" spellcheck="false" autocomplete="off" placeholder="C D E F G A B C">
-<div class="examples" id="songs"><button>C D E F G A B C</button><button>A B C D E F G A</button><button>Sol La Si Do Re Mi Fa# Sol</button><button id="songClear">Clear</button></div>
-<p id="noteHint" aria-live="polite"></p>
-<div id="songReport" hidden>
-<div class="summary"><strong id="keyTitle"></strong><p id="scaleNotes"></p><p id="keyInfo"></p></div>
-<div class="row"><div><label for="keyChoice">Possible keys</label><select id="keyChoice"></select></div>
-<div><label for="chordKind">Harmony</label><select id="chordKind"><option>Triads</option><option>Sevenths</option></select></div></div>
-<label for="toneChoice">Show chords containing</label><select id="toneChoice"></select>
-<p id="progression" style="margin:14px 0"></p>
-<p>Standard tuning · Low E to high E, left to right. X means mute, 0 means open. Numbers show frets. Strum plays the displayed shape.</p>
-<div id="chords"></div></div>
-</article>
-</main>
-<script type="module">
-import {calculate} from './subnet.mjs';
-const $ = selector => document.querySelector(selector);
-const input = $('#address');
-$('#theme').onclick = () => {
-  const page = document.documentElement;
-  page.dataset.theme = page.dataset.theme === 'dark' ? 'light' : 'dark';
-  try { localStorage.setItem('theme', page.dataset.theme); } catch {}
-};
-function render() {
-  $('#results').hidden = true;
-  $('#copy').textContent = 'Copy CIDR';
-  $('#error').textContent = '';
-  input.removeAttribute('aria-invalid');
-  if (!input.value.trim()) return;
-  let net;
-  try { net = calculate(input.value); }
-  catch (error) {
-    $('#error').textContent = error.message;
-    input.setAttribute('aria-invalid','true');
-    return;
-  }
-  const {v6,prefix,network,start,end,first,last,mask,wildcard,total,hosts} = net;
-  $('#family').textContent = (v6 ? 'IPv6' : 'IPv4') + ' network';
-  $('#network').textContent = network;
-  const rows = [
-    ['First address', start], [!v6 && +prefix < 31 ? 'Last address · broadcast' : 'Last address',end],
-    ...(v6 ? [] : [['First usable host',first],['Last usable host',last]]),
-    [v6 ? 'Prefix mask' : 'Subnet mask',mask],['Wildcard mask',wildcard],
-    ['Total addresses',total.toLocaleString('en-US')],
-    v6 ? ['Host bits',128-prefix] : ['Usable hosts',hosts.toLocaleString('en-US')]
-  ];
-  $('dl').replaceChildren(...rows.map(([label,value]) => {
-    const cell = document.createElement('div');
-    for (const [tag,text] of [['dt',label],['dd',value]]) {
-      const element = document.createElement(tag);
-      element.textContent = text;
-      cell.append(element);
-    }
-    return cell;
-  }));
-  $('#note').textContent = v6 ? 'IPv6 has no broadcast. The total includes all addresses. Usable hosts depend on reserved addresses and allocation policy.' :
-    prefix === '31' ? 'Both addresses are usable on a point-to-point link (RFC 3021).' :
-    prefix === '32' ? 'A /32 identifies a single host.' :
-    'Usable hosts exclude the network and broadcast addresses.';
-  $('#results').hidden = false;
-}
-input.oninput = render;
-document.querySelectorAll('#subnet .examples button').forEach(button => {
-  button.onclick = () => { input.value = button.textContent; render(); };
-});
-$('#copy').onclick = async event => {
-  const button = event.currentTarget;
-  try { await navigator.clipboard.writeText($('#network').textContent); button.textContent = 'Copied'; }
-  catch { button.textContent = 'Select CIDR to copy manually'; }
-};
-render();
-const source = $('#source'), output = $('#output');
-const example = source.value;
-let expand = true, worker, timer;
-function refresh() {
-  clearTimeout(timer);
-  worker?.terminate();
-  output.value = '';
-  $('#notice').textContent = '';
-  $('#copyAll').textContent = 'Copy all';
-  $('#copyAll').disabled = $('#download').disabled = true;
-  $('#cover').setAttribute('aria-pressed', String(expand));
-  $('#exact').setAttribute('aria-pressed', String(!expand));
-  $('#hint').textContent = expand ?
-    'Consecutive addresses can expand to one CIDR up to twice the group size. Larger expansions use exact blocks.' :
-    'Return the fewest CIDRs covering only the supplied addresses. No extra addresses.';
-  const stats = $('#stats');
-  stats.textContent = 'Enter addresses to start.';
-  if (!source.value.trim()) return;
-  stats.textContent = 'Calculating…';
-  const fail = () => { stats.textContent = 'Calculation failed. Reload and try again.'; };
-  timer = setTimeout(() => {
-    try { worker = new Worker('./aggregate.mjs',{type:'module'}); }
-    catch { fail(); return; }
-    worker.onerror = fail;
-    worker.onmessage = ({data}) => {
-      const {errors,blocks,count,unique,extra} = data;
-      if (errors) {
-        stats.textContent = errors.length + ' invalid lines. Correct them to generate output.';
-        $('#notice').textContent = errors.slice(0,10).join('\n') + (errors.length>10?'\nFirst 10 errors shown.':'');
-        return;
-      }
-      output.value = blocks.join('\n');
-      const num = n => n.toLocaleString('en-US');
-      stats.textContent = num(count) + ' entries  →  ' + num(blocks.length) + ' CIDRs  ·  ' +
-        num(unique) + ' unique addresses  ·  ' + num(extra) + ' extra';
-      if (extra) $('#notice').textContent = 'Includes addresses outside your input. Select Exact only to exclude them.';
-      $('#copyAll').disabled = $('#download').disabled = false;
-    };
-    worker.postMessage({text:source.value,expand});
-  },180);
-}
-source.oninput = refresh;
-$('#cover').onclick = () => { expand = true; refresh(); };
-$('#exact').onclick = () => { expand = false; refresh(); };
-$('#clear').onclick = () => { source.value = ''; refresh(); source.focus(); };
-$('#example').onclick = () => { source.value = example; refresh(); };
-$('#copyAll').onclick = async () => {
-  try { await navigator.clipboard.writeText(output.value); $('#copyAll').textContent = 'Copied'; }
-  catch { output.select(); $('#copyAll').textContent = 'Copy manually'; }
-};
-$('#download').onclick = () => {
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(new Blob([output.value+'\n'],{type:'text/plain'}));
-  link.download = 'aggregated-cidrs.txt';
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href),1000);
-};
-function route() {
-  if(location.hash==="#inventory") history.replaceState(null,"","#scope");
-  const active = ['#aggregate','#parser','#diagnostics','#scope','#tls','#pace','#guitar'].includes(location.hash) ? location.hash : '#subnet';
-  for (const link of document.querySelectorAll('nav a')) {
-    $(link.hash).hidden = link.hash !== active;
-    if (link.hash === active) link.setAttribute('aria-current','page');
-    else link.removeAttribute('aria-current');
-  }
-  if (active === '#aggregate' && !$('#stats').textContent) refresh();
-  window.scrollTo(0,0);
-}
-window.addEventListener('hashchange',route);
-route();
+<script>
+const legacy={"subnet": "/tools/subnet-calculator/", "aggregate": "/tools/cidr-aggregator/", "parser": "/tools/regex-textfsm-parser/", "diagnostics": "/tools/network-diagnostics/", "scope": "/tools/domain-scope-validator/", "tls": "/tools/tls-certificate-inspector/", "pace": "/tools/running-pace-calculator/", "guitar": "/tools/guitar-harmony-explorer/", "inventory": "/tools/domain-scope-validator/"};
+function redirect(){const k=location.hash.slice(1);if(Object.hasOwn(legacy,k))location.replace(legacy[k]);}
+redirect();window.addEventListener("hashchange",redirect);
 </script>
-<script type="module" src="./parser.js"></script>
-<script type="module" src="./diagnostics.mjs?v=4"></script>
-<script type="module" src="./scope.mjs"></script><script type="module" src="./tls.mjs"></script><script type="module" src="./pace.mjs"></script><script type="module" src="./guitar.mjs"></script></body>
-</html>
+<main class="directory"><h1>Free Network, Running &amp; Guitar Tools</h1><p>Choose a tool to get started. No account required.</p><section>
+<article><h2><a href="/tools/subnet-calculator/">IPv4 &amp; IPv6 Subnet Calculator</a></h2><p>Calculate a CIDR network, subnet mask, wildcard mask, address range and usable host count for IPv4 or IPv6.</p></article>
+<article><h2><a href="/tools/cidr-aggregator/">IP &amp; CIDR Aggregator</a></h2><p>Summarize IPv4 and IPv6 lists into CIDR blocks. Compare exact coverage with a broader range and check duplicates and overlaps.</p></article>
+<article><h2><a href="/tools/regex-textfsm-parser/">Regex &amp; TextFSM Parser</a></h2><p>Test regular expressions and TextFSM templates against text or network device output. Review matches in a table and export CSV or JSON.</p></article>
+<article><h2><a href="/tools/network-diagnostics/">DNS, HTTPS &amp; BGP Diagnostics</a></h2><p>Look up DNS records, compare resolvers, check HTTPS reachability and inspect BGP routes, origin ASNs and RPKI status.</p></article>
+<article><h2><a href="/tools/domain-scope-validator/">Domain Scope Validator</a></h2><p>Compare expected and observed access policies for hostnames. Flag overblocking and underblocking and export a test report.</p></article>
+<article><h2><a href="/tools/tls-certificate-inspector/">TLS Certificate Inspector &amp; Root CA Validation</a></h2><p>Inspect a TLS certificate chain, SANs, issuer, expiration and SHA-256 fingerprint. Validate against Mozilla roots or your own CA certificates.</p></article>
+<article><h2><a href="/tools/running-pace-calculator/">Running Pace Calculator</a></h2><p>Calculate running pace, distance or finish time for a 5K, 10K, half marathon or marathon. See kilometre splits, speed and minutes per mile.</p></article>
+<article><h2><a href="/tools/guitar-harmony-explorer/">Guitar Key Finder &amp; Chord Diagrams</a></h2><p>Find possible keys from melody notes. Explore major and natural minor scales, guitar chord diagrams, triads and seventh chords with audio.</p></article>
+</section></main>
+<script>
+document.getElementById('theme').onclick=()=>{
+  root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';
+  try{localStorage.setItem('theme',root.dataset.theme)}catch{}
+};
+</script>
+</body></html>
