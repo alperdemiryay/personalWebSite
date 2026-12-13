@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Domain Scope Validator | Alper Demiryay</title>
+<meta name="description" content="Compare expected and observed access policies for hostnames. Flag overblocking and underblocking and export a test report.">
+<link rel="canonical" href="https://alperdemiryay.com/tools/domain-scope-validator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Alper Demiryay">
+<meta property="og:title" content="Domain Scope Validator | Alper Demiryay">
+<meta property="og:description" content="Compare expected and observed access policies for hostnames. Flag overblocking and underblocking and export a test report.">
+<meta property="og:url" content="https://alperdemiryay.com/tools/domain-scope-validator/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/tools/tools.css">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "url": "https://alperdemiryay.com/tools/domain-scope-validator/",
+  "@type": "WebApplication",
+  "name": "Domain Scope Validator",
+  "description": "Compare expected and observed access policies for hostnames. Flag overblocking and underblocking and export a test report.",
+  "operatingSystem": "Any",
+  "applicationCategory": "UtilitiesApplication",
+  "author": {
+    "@type": "Person",
+    "name": "Alper Demiryay",
+    "url": "https://alperdemiryay.com/"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}</script>
+<script>
+const root = document.documentElement;
+root.dataset.theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+try { root.dataset.theme = localStorage.getItem('theme') || root.dataset.theme; } catch {}
+</script>
+</head>
+<body>
+<header><div class="bar">
+<a class="brand" href="/">alper<strong>demiryay</strong>.com</a>
+<a href="/tools/">All tools</a><button id="theme" aria-label="Toggle color theme">◐</button>
+</div></header>
+<main>
+<aside><a class="heading" href="/tools/">Tools</a>
+<nav aria-label="Tools"><a href="/tools/subnet-calculator/">Subnet calculator</a><a href="/tools/cidr-aggregator/">CIDR aggregator</a><a href="/tools/regex-textfsm-parser/">Regex &amp; TextFSM</a><a href="/tools/network-diagnostics/">Network diagnostics</a><a href="/tools/domain-scope-validator/" aria-current="page">Scope validator</a><a href="/tools/tls-certificate-inspector/">TLS inspector</a><a href="/tools/running-pace-calculator/">Running pace</a><a href="/tools/guitar-harmony-explorer/">Guitar harmony</a></nav>
+</aside>
+<article id="scope">
+<h1>Domain Scope Validator</h1>
+<p>Compare the expected policy with what you observe on this test network. Only the exact hostnames you enter are checked.</p>
+<label for="scopeSource">Hostname, expected policy, optional observation</label>
+<p>One per line · Allow or Block · Up to 50 public names. Paste CSV or separate fields with spaces.</p>
+<textarea id="scopeSource" spellcheck="false" autocapitalize="off" placeholder="www.example.com Allow&#10;video.example.com Block"></textarea>
+<div class="row"><button id="scopeReview">Review offline</button><button id="scopeExample">Try offline example</button><button id="scopeClear">Clear</button></div>
+<label><input type="checkbox" id="scopePermit"> I’m authorized to test these hosts and share their names with Google Public DNS.</label>
+<p>Network checks request A and AAAA records from Google, then send an HTTPS HEAD from this browser for publicly resolved hosts. Google answers may differ from local DNS. Browser DNS settings, VPNs and proxies affect the path.</p>
+<div class="row"><button id="scopeRun" disabled>Run network checks</button></div>
+<p id="scopeMessage" role="alert"></p>
+<div id="scopeReport" hidden>
+<div class="summary"><strong id="scopeStats" role="status"></strong><p>Confirm each observation using the actual page or independent network evidence. A response can be a block page. A failed request can be caused by CORS, TLS or a timeout. Leave uncertain cases as Unknown.</p></div>
+<div class="row"><select id="scopeFilter" aria-label="Filter results"><option>All results</option><option>Overblocking</option><option>Underblocking</option><option>Unknown</option><option>Pass</option></select><button id="scopeCSV">Export CSV</button><button id="scopeJSON">Export JSON</button></div>
+<div id="scopeList"></div></div>
+<section class="guide"><h2>How should I record a result?</h2><p>If a site should be allowed but you verified a block page, enter www.example.com Allow Block. The report marks overblocking. Keep uncertain observations as Unknown until you can confirm the cause.</p></section>
+</article>
+</main>
+<script>
+document.getElementById('theme').onclick=()=>{
+  root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';
+  try{localStorage.setItem('theme',root.dataset.theme)}catch{}
+};
+</script>
+<script type="module" src="/tools/scope.mjs?v=5"></script>
+</body></html>

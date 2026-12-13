@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TLS Certificate Inspector &amp; Root CA Validation | Alper Demiryay</title>
+<meta name="description" content="Inspect a TLS certificate chain, SANs, issuer, expiration and SHA-256 fingerprint. Validate against Mozilla roots or your own CA certificates.">
+<link rel="canonical" href="https://alperdemiryay.com/tools/tls-certificate-inspector/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Alper Demiryay">
+<meta property="og:title" content="TLS Certificate Inspector &amp; Root CA Validation | Alper Demiryay">
+<meta property="og:description" content="Inspect a TLS certificate chain, SANs, issuer, expiration and SHA-256 fingerprint. Validate against Mozilla roots or your own CA certificates.">
+<meta property="og:url" content="https://alperdemiryay.com/tools/tls-certificate-inspector/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/tools/tools.css">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "url": "https://alperdemiryay.com/tools/tls-certificate-inspector/",
+  "@type": "WebApplication",
+  "name": "TLS Certificate Inspector & Root CA Validation",
+  "description": "Inspect a TLS certificate chain, SANs, issuer, expiration and SHA-256 fingerprint. Validate against Mozilla roots or your own CA certificates.",
+  "operatingSystem": "Any",
+  "applicationCategory": "UtilitiesApplication",
+  "author": {
+    "@type": "Person",
+    "name": "Alper Demiryay",
+    "url": "https://alperdemiryay.com/"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}</script>
+<script>
+const root = document.documentElement;
+root.dataset.theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+try { root.dataset.theme = localStorage.getItem('theme') || root.dataset.theme; } catch {}
+</script>
+</head>
+<body>
+<header><div class="bar">
+<a class="brand" href="/">alper<strong>demiryay</strong>.com</a>
+<a href="/tools/">All tools</a><button id="theme" aria-label="Toggle color theme">◐</button>
+</div></header>
+<main>
+<aside><a class="heading" href="/tools/">Tools</a>
+<nav aria-label="Tools"><a href="/tools/subnet-calculator/">Subnet calculator</a><a href="/tools/cidr-aggregator/">CIDR aggregator</a><a href="/tools/regex-textfsm-parser/">Regex &amp; TextFSM</a><a href="/tools/network-diagnostics/">Network diagnostics</a><a href="/tools/domain-scope-validator/">Scope validator</a><a href="/tools/tls-certificate-inspector/" aria-current="page">TLS inspector</a><a href="/tools/running-pace-calculator/">Running pace</a><a href="/tools/guitar-harmony-explorer/">Guitar harmony</a></nav>
+</aside>
+<article id="tls">
+<h1>TLS Certificate Inspector &amp; Root CA Validation</h1>
+<p>Check the hostname, validity dates and certificate path for a TLS server.</p>
+<form id="tlsForm">
+<label for="tlsHost">Domain</label>
+<input required maxlength="254" id="tlsHost" placeholder="alperdemiryay.com" spellcheck="false" autocapitalize="off">
+<p>Live lookup sends this public hostname to SSL.sh on port 443. Results may be cached for five minutes.</p>
+<label for="tlsRoots">Root CA certificates · optional</label>
+<input id="tlsRoots" type="file" multiple accept=".crt,.cer,.pem,.der">
+<p>Use one or more self-signed CA certificates in PEM or DER. Selecting files replaces the default Mozilla trust bundle. Never include private keys.</p>
+<details id="tlsLocal"><summary>Use a local server chain</summary>
+<p>Choose a leaf-first PEM chain or single DER certificate to skip the external hostname lookup. Enter the expected DNS name above.</p>
+<label for="tlsFile">Server certificate or chain</label>
+<input type="file" id="tlsFile" accept=".crt,.cer,.pem,.der">
+</details>
+<div class="row"><button id="tlsRun">Inspect &amp; validate</button><button type="reset">Clear</button></div>
+</form>
+<p id="tlsStatus" role="status"></p>
+<p>Files stay in your browser. The validation engine and CA bundle download on first use. Revocation (OCSP/CRL) and browser-specific policies are not checked.</p>
+<section id="tlsReport" hidden>
+<div class="summary"><strong id="tlsResult"></strong><p id="tlsInfo"></p></div>
+<div id="tlsList"></div>
+<div class="row"><button id="tlsSave">Download chain</button><button id="tlsJSON">Export JSON</button></div>
+</section>
+<section class="guide"><h2>How do I check an internal certificate?</h2><p>Enter the expected DNS name and choose a local server chain with the leaf first. Add your organization’s public root CA. The selected roots replace the default trust bundle. A matching issuer name alone does not prove the signature is valid.</p></section>
+</article>
+</main>
+<script>
+document.getElementById('theme').onclick=()=>{
+  root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';
+  try{localStorage.setItem('theme',root.dataset.theme)}catch{}
+};
+</script>
+<script type="module" src="/tools/tls.mjs"></script>
+</body></html>

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Regex &amp; TextFSM Parser | Alper Demiryay</title>
+<meta name="description" content="Test regular expressions and TextFSM templates against text or network device output. Review matches in a table and export CSV or JSON.">
+<link rel="canonical" href="https://alperdemiryay.com/tools/regex-textfsm-parser/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Alper Demiryay">
+<meta property="og:title" content="Regex &amp; TextFSM Parser | Alper Demiryay">
+<meta property="og:description" content="Test regular expressions and TextFSM templates against text or network device output. Review matches in a table and export CSV or JSON.">
+<meta property="og:url" content="https://alperdemiryay.com/tools/regex-textfsm-parser/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/tools/tools.css">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "url": "https://alperdemiryay.com/tools/regex-textfsm-parser/",
+  "@type": "WebApplication",
+  "name": "Regex & TextFSM Parser",
+  "description": "Test regular expressions and TextFSM templates against text or network device output. Review matches in a table and export CSV or JSON.",
+  "operatingSystem": "Any",
+  "applicationCategory": "UtilitiesApplication",
+  "author": {
+    "@type": "Person",
+    "name": "Alper Demiryay",
+    "url": "https://alperdemiryay.com/"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}</script>
+<script>
+const root = document.documentElement;
+root.dataset.theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+try { root.dataset.theme = localStorage.getItem('theme') || root.dataset.theme; } catch {}
+</script>
+</head>
+<body>
+<header><div class="bar">
+<a class="brand" href="/">alper<strong>demiryay</strong>.com</a>
+<a href="/tools/">All tools</a><button id="theme" aria-label="Toggle color theme">◐</button>
+</div></header>
+<main>
+<aside><a class="heading" href="/tools/">Tools</a>
+<nav aria-label="Tools"><a href="/tools/subnet-calculator/">Subnet calculator</a><a href="/tools/cidr-aggregator/">CIDR aggregator</a><a href="/tools/regex-textfsm-parser/" aria-current="page">Regex &amp; TextFSM</a><a href="/tools/network-diagnostics/">Network diagnostics</a><a href="/tools/domain-scope-validator/">Scope validator</a><a href="/tools/tls-certificate-inspector/">TLS inspector</a><a href="/tools/running-pace-calculator/">Running pace</a><a href="/tools/guitar-harmony-explorer/">Guitar harmony</a></nav>
+</aside>
+<article id="parser">
+<div class="row">
+<h1>Regex &amp; TextFSM Parser</h1>
+<div class="engines" role="group" aria-label="Parser engine">
+<button id="rx" aria-pressed="true">Regex</button><button id="fsm" aria-pressed="false">TextFSM</button>
+</div>
+</div>
+<p id="engineInfo"></p>
+<div class="editors">
+<div>
+<div class="row"><label for="pattern" id="patternLabel">01 · Pattern</label><button id="sample">Example</button></div>
+<textarea id="pattern" autocomplete="off" autocapitalize="off" spellcheck="false" wrap="off"></textarea>
+<div id="flags">
+<label><input type="checkbox" value="i"> Ignore case</label>
+<label><input type="checkbox" value="m" checked> Multiline</label>
+<label><input type="checkbox" value="s"> Dot all</label>
+</div>
+</div>
+<div>
+<div class="row"><label for="raw">02 · Input text</label><button id="openFile">Open file</button></div>
+<input hidden type="file" id="localFile">
+<textarea id="raw" autocomplete="off" autocapitalize="off" spellcheck="false" wrap="off"></textarea>
+<p id="size"></p>
+</div>
+</div>
+<div class="row runbar">
+<p id="progress" role="status"></p>
+<div><button id="resetParser">Clear</button> <button id="run">Parse ↵</button></div>
+</div>
+<div class="row">
+<b>03 · Results</b>
+<div class="actions">
+<select id="view" aria-label="Output format"><option>Table</option><option>JSON</option><option>CSV</option></select>
+<button id="copyRows" disabled>Copy all</button>
+<button id="saveRows" disabled>Download</button>
+</div>
+</div>
+<div id="grid" tabindex="0" aria-label="Parsed results"></div>
+<div class="row"><p id="range"></p><div id="paging" hidden><button id="prev">Previous</button> <button id="next">Next</button></div></div>
+<section class="guide"><h2>Which parser fits my text?</h2><p>Use Regex to extract individual matches such as interface names. Use TextFSM for repeated records that span multiple lines. Choose a mode and load its example to see how the pattern and input produce each row.</p></section>
+</article>
+</main>
+<script>
+document.getElementById('theme').onclick=()=>{
+  root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';
+  try{localStorage.setItem('theme',root.dataset.theme)}catch{}
+};
+</script>
+<script type="module" src="/tools/parser.js"></script>
+</body></html>

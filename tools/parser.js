@@ -102,7 +102,7 @@ function run() {
   status(mode==='fsm'?'Preparing TextFSM…':'Parsing…');
   timer = setTimeout(()=>fail('Engine load timed out. Please retry.'),90000);
   try {
-    worker ??= new Worker('./parser-worker.js');
+    worker ??= new Worker('/tools/parser-worker.js');
     worker.onerror = () => fail('Parser could not start. Please reload and retry.');
     worker.onmessage = ({data}) => {
       if (data.ready) {
