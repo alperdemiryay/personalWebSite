@@ -37,6 +37,7 @@ const root = document.documentElement;
 root.dataset.theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
 try { root.dataset.theme = localStorage.getItem('theme') || root.dataset.theme; } catch {}
 </script>
+<script type="module" src="/tools/shared/navigation.mjs"></script>
 </head>
 <body>
 <header><div class="bar">
@@ -45,7 +46,7 @@ try { root.dataset.theme = localStorage.getItem('theme') || root.dataset.theme; 
 </div></header>
 <main>
 <aside><a class="heading" href="/tools/">Tools</a>
-<nav aria-label="Tools"><a href="/tools/subnet-calculator/">Subnet calculator</a><a href="/tools/cidr-aggregator/" aria-current="page">CIDR aggregator</a><a href="/tools/regex-textfsm-parser/">Regex &amp; TextFSM</a><a href="/tools/network-diagnostics/">Network diagnostics</a><a href="/tools/domain-scope-validator/">Scope validator</a><a href="/tools/tls-certificate-inspector/">TLS inspector</a><a href="/tools/running-pace-calculator/">Running pace</a><a href="/tools/guitar-harmony-explorer/">Guitar harmony</a></nav>
+<nav aria-label="Tools" data-tools-nav><a href="/tools/">All tools</a></nav>
 </aside>
 <article id="aggregate">
 <h1>IP &amp; CIDR Aggregator</h1>
