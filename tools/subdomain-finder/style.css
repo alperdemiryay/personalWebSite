@@ -1,0 +1,28 @@
+#sub{overflow-wrap:anywhere}
+#sub .row,#sub details,#subStatus,#sub .summary,#sub .table{margin-top:16px}
+#sub .check{display:flex;align-items:center;gap:8px;font-weight:500;margin:10px 0 0;cursor:pointer}
+#sub .check input{width:auto;margin:0;accent-color:var(--primary)}
+#sub .examples span{color:var(--muted)}
+#subRun{background:var(--primary);color:var(--bg);font-weight:600}
+#subFilter{width:auto;flex:1 1 180px;padding:8px 12px;font-size:15px}
+#subStats{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));margin-top:8px}
+#subStats div{padding:8px 0}
+#sub .table{overflow:auto;max-height:560px;border:1px solid var(--line);border-radius:10px}
+#sub table{border-collapse:collapse;width:100%;text-align:left;font:14px/1.5 ui-monospace,Consolas,monospace}
+#sub th,#sub td{padding:8px 12px;vertical-align:top;white-space:pre-line;overflow-wrap:anywhere}
+#sub th{position:sticky;top:0;background:var(--tint);font:600 13px system-ui}
+#sub tr+tr{border-top:1px solid var(--line)}
+#sub tbody tr:hover{background:var(--bg)}
+#sub td.muted{color:var(--muted)}
+#sub td.on{color:var(--primary);font-weight:600}
+#sub .bad{color:var(--error)}
+#sub h2.small{font-size:18px;letter-spacing:0;margin-top:22px}
+#sub summary{font-weight:600;color:var(--primary);cursor:pointer}
+#subSources p{margin:6px 0}
+@media(max-width:640px){#sub th,#sub td{padding:7px 8px;font-size:13px}}
+#sub td.nw{white-space:pre;overflow-wrap:normal}
+#sub td:first-child{min-width:150px}
+@media(max-width:640px){#subStats{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}}
+#sub table{min-width:600px}
+#sub th{white-space:nowrap}
+#sub td:nth-child(3){min-width:140px}

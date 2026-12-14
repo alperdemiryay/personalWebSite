@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subdomain Finder &amp; IP Lookup | Alper Demiryay</title>
+<meta name="description" content="Find subdomains of a domain from Certificate Transparency logs and passive DNS. See each subdomain’s IP address, CNAME and Cloudflare status.">
+<link rel="canonical" href="https://alperdemiryay.com/tools/subdomain-finder/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Alper Demiryay">
+<meta property="og:title" content="Subdomain Finder &amp; IP Lookup | Alper Demiryay">
+<meta property="og:description" content="Find subdomains of a domain from Certificate Transparency logs and passive DNS. See each subdomain’s IP address, CNAME and Cloudflare status.">
+<meta property="og:url" content="https://alperdemiryay.com/tools/subdomain-finder/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/tools/tools.css">
+<script type="application/ld+json">{
+     "@context": "https://schema.org",
+     "url": "https://alperdemiryay.com/tools/subdomain-finder/",
+     "@type": "WebApplication",
+   "name": "Subdomain Finder & IP Lookup",
+   "description": "Find subdomains of a domain from Certificate Transparency logs and passive DNS. See each subdomain’s IP address, CNAME and Cloudflare status.",
+   "operatingSystem": "Any",
+   "applicationCategory": "UtilitiesApplication",
+   "author": {
+        "@type": "Person",
+        "name": "Alper Demiryay",
+        "url": "https://alperdemiryay.com/"
+   },
+   "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+   }
+}</script>
+<script>
+const root = document.documentElement;
+root.dataset.theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+try { root.dataset.theme = localStorage.getItem('theme') || root.dataset.theme; } catch {}
+</script>
+<link rel="stylesheet" href="/tools/subdomain-finder/style.css">
+<script type="module" src="/tools/shared/navigation.mjs"></script>
+</head>
+<body>
+<header><div class="bar">
+<a class="brand" href="/">alper<strong>demiryay</strong>.com</a>
+<a href="/tools/">All tools</a><button id="theme" aria-label="Toggle color theme">◐</button>
+</div></header>
+<main>
+<aside><a class="heading" href="/tools/">Tools</a>
+<nav aria-label="Tools" data-tools-nav><a href="/tools/">All tools</a></nav>
+</aside>
+<article id="sub">
+<h1>Subdomain Finder &amp; IP Lookup</h1>
+<p>Enter a domain to list the subdomains that appear in public sources, then resolve each one to its current IP address.</p>
+<form id="subForm">
+<label for="subDomain">Domain</label>
+<input required maxlength="254" id="subDomain" placeholder="alperdemiryay.com" spellcheck="false" autocapitalize="off" autocomplete="off" inputmode="url">
+<div class="examples"><span>Try</span><button type="button" data-example="alperdemiryay.com">alperdemiryay.com</button><button type="button" data-example="example.org">example.org</button></div>
+<label class="check"><input type="checkbox" id="subResolve" checked> Resolve IP addresses</label>
+<label class="check"><input type="checkbox" id="subFresh"> Skip cached result (up to 6 hours old)</label>
+<div class="row"><button id="subRun">Find subdomains</button><button type="reset" id="subClear">Clear</button></div>
+</form>
+<p id="subStatus" role="status"></p>
+<p>The domain is sent from this site’s server to crt.sh, CertSpotter, HackerTarget, Anubis and AlienVault OTX. Each subdomain is then resolved from your browser through Google Public DNS. Only names that have appeared in certificates or passive DNS can be found. No brute-forcing or zone transfer is attempted.</p>
+<section id="subReport" hidden>
+<div class="summary"><h2 id="subTitle"></h2><dl id="subStats"></dl></div>
+<div class="row"><label class="check"><input type="checkbox" id="subHide" checked> Hide names without an IP</label><input id="subFilter" type="search" placeholder="Filter" aria-label="Filter subdomains" spellcheck="false" autocapitalize="off"></div>
+<div class="table"><table><thead><tr><th>Subdomain</th><th>IP</th><th>CNAME</th> <th>Cloudflare</th></tr></thead><tbody id="subList"></tbody></table></div>
+<h2 class="small">IP addresses</h2>
+<div class="table"><table><thead><tr><th>IP</th><th>Count</th> <th>Cloudflare</th></tr></thead><tbody id="subIPs"></tbody></table></div>
+<details><summary>Sources</summary><div id="subSources"></div></details>
+<div class="row"><button id="subCSV">Export CSV</button><button id="subJSON">Export JSON</button><button id="subLink">Copy link</button></div>
+</section>
+<section class="guide"><h2>Why are some subdomains missing?</h2><p>This is passive discovery. A subdomain only appears if it was in a public TLS certificate or seen by a passive DNS sensor. Hosts covered by a wildcard certificate, or used only on internal DNS, may not be listed. A name without an IP may be retired, internal only or blocked by your resolver.</p></section>
+<section class="guide"><h2>How is Cloudflare detected?</h2><p>An address is marked as Cloudflare when it falls inside Cloudflare’s published IPv4 and IPv6 ranges. That usually means the site is proxied through Cloudflare and the origin server’s address is hidden.</p></section>
+</article>
+</main>
+<script>
+document.getElementById('theme').onclick=()=>{
+     root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';
+     try{localStorage.setItem('theme',root.dataset.theme)}catch{}
+};
+</script>
+<script type="module" src="/tools/subdomain-finder/subdomains.mjs?v=1"></script>
+</body></html>

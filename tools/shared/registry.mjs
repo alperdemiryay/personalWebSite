@@ -37,6 +37,12 @@ export const tools = [
     "description": "Inspect a TLS certificate chain, SANs, issuer, expiration and SHA-256 fingerprint. Validate against Mozilla roots or your own CA certificates."
   },
   {
+    "slug": "subdomain-finder",
+    "label": "Subdomain finder",
+    "title": "Subdomain Finder & IP Lookup",
+    "description": "Find subdomains from Certificate Transparency logs and passive DNS, resolve IP addresses and CNAME records, and identify Cloudflare IP ranges."
+  },
+  {
     "slug": "running-pace-calculator",
     "label": "Running pace",
     "title": "Running Pace Calculator",

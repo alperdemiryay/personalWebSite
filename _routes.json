@@ -1,1 +1,8 @@
-{"version":1,"include":["/api/tls"],"exclude":[]}
+{
+  "version": 1,
+  "include": [
+    "/api/tls",
+    "/api/subdomains"
+  ],
+  "exclude": []
+}
