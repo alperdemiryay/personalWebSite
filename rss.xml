@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<?xml-stylesheet type="text/xsl" href="/rss.xsl"?>
 <rss version="2.0"
      xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
@@ -8,8 +7,19 @@
     <description>Networking, broadband platforms (DPI/BNG/CGNAT), data pipelines, Python automation, and personal notes.</description>
     <language>en</language>
     <atom:link href="https://www.alperdemiryay.com/rss.xml" rel="self" type="application/rss+xml"/>
-    <lastBuildDate>Wed, 15 Oct 2025 15:00:00 +0300</lastBuildDate>
+    <lastBuildDate>Sat, 26 Dec 2026 10:22:00 +0300</lastBuildDate>
     <generator>handmade</generator>
+
+    <item>
+      <title>How SR-IOV Works in Bare Metal Kubernetes</title>
+      <link>https://alperdemiryay.com/posts/sriov-bare-metal-kubernetes-cnfs</link>
+      <guid isPermaLink="false">urn:alper:post:sriov-bare-metal-kubernetes-cnfs</guid>
+      <pubDate>Sat, 26 Dec 2026 10:22:00 +0300</pubDate>
+      <category>Networking</category>
+      <category>Kubernetes</category>
+      <category>SR-IOV</category>
+      <description>Follow a packet from a physical port to a cloud-native network function. Learn how Kubernetes assigns devices and why a working interface can be missing from ip addr.</description>
+    </item>
 
     <item>
       <title>ClickHouse vs Vertica: Overview &amp; Use-Cases</title>
@@ -167,7 +177,7 @@
       <title>DJI Osmo Action 5: Instagram-ready video settings</title>
       <link>https://www.alperdemiryay.com/posts/dji-osmo-action-5-instagram-settings</link>
       <guid isPermaLink="false">urn:alper:post:dji-oa5-ig</guid>
-      <pubDate>Tue, 24 Sep 2025 16:00:00 +0300</pubDate>
+      <pubDate>Wed, 24 Sep 2025 16:00:00 +0300</pubDate>
       <category>Video</category>
       <description>Resolution, frame rate, field of view, and stabilization profiles for social formats.</description>
     </item>
