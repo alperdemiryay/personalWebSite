@@ -7,8 +7,20 @@
     <description>Networking, broadband platforms (DPI/BNG/CGNAT), data pipelines, Python automation, and personal notes.</description>
     <language>en</language>
     <atom:link href="https://www.alperdemiryay.com/rss.xml" rel="self" type="application/rss+xml"/>
-    <lastBuildDate>Sat, 26 Dec 2026 10:23:00 +0300</lastBuildDate>
+    <lastBuildDate>Sat, 26 Dec 2026 12:00:00 +0300</lastBuildDate>
     <generator>handmade</generator>
+
+    <item>
+      <title>TLS 1.2 vs TLS 1.3: Handshakes, Cipher Suites and AEAD</title>
+      <link>https://alperdemiryay.com/posts/tls-1-2-vs-tls-1-3-handshake-cipher-suites-aead</link>
+      <guid isPermaLink="false">urn:alper:post:tls-1-2-vs-tls-1-3-handshake-cipher-suites-aead</guid>
+      <pubDate>Sat, 26 Dec 2026 12:00:00 +0300</pubDate>
+      <category>Networking</category>
+      <category>TLS</category>
+      <category>Web Security</category>
+      <category>DPI</category>
+      <description>Understand why TLS 1.3 encrypts certificates, how cipher suite negotiation changed, how AEAD protects records, and what passive DPI can still observe.</description>
+    </item>
 
     <item>
       <title>How SR-IOV Works in Bare Metal Kubernetes</title>
