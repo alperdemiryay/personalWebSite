@@ -1,7 +1,7 @@
 // Run from the repository root: node scripts/generate-tools.mjs
 import {readFile,writeFile} from 'node:fs/promises';
 import {tools} from '../tools/shared/registry.mjs';
-const posts=['/posts/sriov-bare-metal-kubernetes-cnfs'];
+const posts=['/posts/sriov-bare-metal-kubernetes-cnfs','/posts/tls-1-2-vs-tls-1-3-handshake-cipher-suites-aead'];
 const origin='https://alperdemiryay.com';
 const url=t=>'/tools/'+t.slug+'/';
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
